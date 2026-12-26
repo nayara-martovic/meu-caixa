@@ -1,0 +1,96 @@
+# .gitignore do backend (.NET + Entity Framework + SQLite)
+# Vale para tudo dentro da pasta backend/.
+
+# ---------------------------------------------------------------
+# Dados pessoais: banco SQLite e backups (NUNCA versionar)
+# ---------------------------------------------------------------
+*.db
+*.db-*
+*.db3
+*.db3-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.bak
+*.backup
+*.dump
+[Bb]ackup/
+[Bb]ackups/
+
+# ---------------------------------------------------------------
+# Segredos e configurações locais
+# ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Local.json
+appsettings.*.Local.json
+*.pfx
+*.p12
+*.key
+*.pem
+
+# ---------------------------------------------------------------
+# Resultado de compilação e publicação
+# ---------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+publish/
+*.pubxml
+*.pubxml.user
+*.binlog
+
+# ---------------------------------------------------------------
+# Logs
+# ---------------------------------------------------------------
+[Ll]ogs/
+*.log
+
+# ---------------------------------------------------------------
+# Pacotes NuGet
+# ---------------------------------------------------------------
+*.nupkg
+*.snupkg
+
+# ---------------------------------------------------------------
+# Testes e cobertura
+# ---------------------------------------------------------------
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# ---------------------------------------------------------------
+# Editores e IDEs (Visual Studio, Rider, VS Code)
+# ---------------------------------------------------------------
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+_ReSharper*/
+*.DotSettings.user
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# ---------------------------------------------------------------
+# Sistema operacional e temporários
+# ---------------------------------------------------------------
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
+*~
+~$*
+*.tmp

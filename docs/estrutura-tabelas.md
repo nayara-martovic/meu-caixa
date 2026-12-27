@@ -8,6 +8,7 @@
 | Assunto | Regra |
 |---|---|
 | Chave primária | `Id`, `INTEGER` com autoincremento (`int` no C#). Exceção: `Category`, com `Id` em texto |
+| Nomes no banco | snake_case, no singular: `CreditCardTransaction` vira `credit_card_transaction` e `CategoryId` vira `category_id`. Neste documento, tabelas e campos aparecem com o nome do código |
 | Dinheiro | Em centavos, `INTEGER` (`long` no C#). R$ 12,34 vira `1234` |
 | Sinal do valor | Sempre positivo. Quem diz se soma ou subtrai é a tabela (`Income` ou `Expense`) ou, em `InvestmentTransaction`, o campo `Type` |
 | Datas | `TEXT` no formato `AAAA-MM-DD` (`DateOnly` no C#) |
@@ -253,6 +254,7 @@ No EF, vínculos obrigatórios excluem em cascata por padrão. Os que bloqueiam 
 - **Nomes em inglês (27/12/2026):** código e banco em inglês, para não precisar mapear cada nome no EF. As decisões acima foram tomadas com os nomes em português.
 - **Formas de pagamento em português no banco (27/12/2026):** `PaymentMethod` usa nomes em inglês no código e salva em português, sem acentos nem espaços.
 - **Tipos de investimento em português (27/12/2026):** as opções de `Investment.Type` ficam em português no código e no banco, sem acentos.
+- **snake_case no banco (27/12/2026):** tabelas, colunas, chaves e índices usam snake_case, para facilitar o uso do banco em outros lugares. No código, continua PascalCase. O pacote `EFCore.NamingConventions` converte as colunas, chaves e índices, e o nome da tabela fica na classe de configuração. Os valores salvos dos enums não mudam.
 
 ## Pontos em aberto
 

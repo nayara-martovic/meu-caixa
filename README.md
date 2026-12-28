@@ -10,7 +10,7 @@ A aplicação roda localmente e usa SQLite como banco de dados. Motivos da escol
 - O backup é menor.
 - O banco não fica conectado à internet.
 
-O arquivo do banco é o `cashbox.db`, criado na pasta `backend/CashBox.Server`. Ele guarda dados pessoais e é ignorado pelo Git. O caminho pode ser alterado em `ConnectionStrings:CashBox`, no `appsettings.json`.
+O arquivo do banco é o `cashbox.db`, criado na pasta `backend/CashBox.Server/db`. Ele guarda dados pessoais e é ignorado pelo Git. O caminho pode ser alterado em `ConnectionStrings:CashBox`, no `appsettings.json`.
 
 ### Migrations
 

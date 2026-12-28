@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CashBox.Api/CashBox.Api.csproj" Id="abb187fb-6aea-40dc-aadf-bf768c4a0735" />
+  <Project Path="CashBox.Commons/CashBox.Commons.csproj" Id="0a4b68c3-b5a4-46c6-a114-c9baf56b8189" />
+  <Project Path="CashBox.Server/CashBox.Server.csproj" />
+  <Project Path="CashBox.Repository/CashBox.Repository.csproj" />
+</Solution>

@@ -50,6 +50,7 @@ public RecurringExpense? RecurringExpense { get; set; }
 - Services: interface em `CashBox.Commons/Interfaces/Services` e classe em `CashBox.Api/Services`.
 - Repositories: interface em `CashBox.Commons/Interfaces/Repositories` e classe em `CashBox.Repository/Repositories`.
 - Cada repository cuida de uma entidade. Uma service pode receber mais de um repository.
+- O nome das controllers fica no singular, com o nome da entidade: `CategoryController`, `RecurringExpenseController`.
 - Controllers e outras services recebem sempre a interface no construtor, nunca a classe concreta. Isso facilita os testes, porque a dependência pode ser trocada por um mock.
 - O registro no `Program.cs` liga cada interface à sua classe.
 - O comentário `<summary>` dos métodos públicos fica na interface, sem repetir na classe.
@@ -61,7 +62,7 @@ public class CategoryRepository(CashBoxDbContext context) : ICategoryRepository
 
 public class CategoryService(ICategoryRepository repository) : ICategoryService
 
-public class CategoriesController(ICategoryService service) : ControllerBase
+public class CategoryController(ICategoryService service) : ControllerBase
 
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
@@ -105,6 +106,7 @@ Na validação do request, com status 400, o JSON também tem a lista `errors`, 
 - As validações de regra de negócio ficam dentro da própria função da service, como `CreateAsync`. A controller não chama uma função de validação antes. As validações simples de campo, como `[Required]`, continuam no request.
 - Em caso de erro, a service lança uma exceção com a mensagem em português: uma já existente ou uma customizada de `CashBox.Commons/Exceptions`, como `NotFoundException` e `AlreadyExistsException`.
 - A service não conhece status HTTP. A controller captura cada exceção e define o status. O `code` vem da própria exceção.
+- A service valida antes de gravar, para evitar erros do banco. Por exemplo, confere se já existe um registro com o mesmo id ou nome.
 - As exceções que cada função lança são documentadas na interface, com `<exception>`.
 
 ```csharp
@@ -113,6 +115,13 @@ catch (NotFoundException exception)
     return NotFound(new ErrorResponse(exception.Message, exception.Code));
 }
 ```
+
+### Erros do banco no repository
+
+- O repository não conhece erros de negócio. Quem evita ou trata esses erros é a service.
+- O repository só converte o erro do banco em uma exceção genérica. Violação de chave única vira `UniqueKeyException`, com os campos da chave em `Fields`. Esse erro deve ser evitado ou tratado na service. Se ainda assim chegar na controller, ela devolve 409 só com `message` e `code`.
+- O `ValidationErrorFilterAttribute` é só para erros do `ModelState` e dos campos do request. Erros do banco não passam por ele.
+- As funções que identificam o erro do banco, como `IsUniqueViolation`, ficam em `CashBox.Repository/Helpers/DbUpdateExceptionHelper.cs`.
 
 ### Exceções customizadas (`CashBox.Commons/Exceptions`)
 

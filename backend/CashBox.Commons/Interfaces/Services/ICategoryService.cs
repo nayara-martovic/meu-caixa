@@ -12,12 +12,14 @@ namespace CashBox.Commons.Interfaces.Services
         Task<Category> GetAsync(string id, CancellationToken cancellationToken);
 
         /// <exception cref="InvalidValueException">O nome não tem letras nem números.</exception>
-        /// <exception cref="AlreadyExistsException">O Id gerado do nome já é de outra categoria.</exception>
+        /// <exception cref="AlreadyExistsException">O nome, ou o Id gerado dele, já é de outra categoria.</exception>
+        /// <exception cref="UniqueKeyException">Outra gravação usou o nome ao mesmo tempo.</exception>
         Task<Category> CreateAsync(CategoryRequest request, CancellationToken cancellationToken);
 
         /// <exception cref="NotFoundException">A categoria não existe.</exception>
         /// <exception cref="InvalidValueException">O nome não tem letras nem números.</exception>
-        /// <exception cref="AlreadyExistsException">O Id gerado do nome já é de outra categoria.</exception>
+        /// <exception cref="AlreadyExistsException">O nome, ou o Id gerado dele, já é de outra categoria.</exception>
+        /// <exception cref="UniqueKeyException">Outra gravação usou o nome ao mesmo tempo.</exception>
         Task<Category> UpdateAsync(string id, CategoryRequest request, CancellationToken cancellationToken);
 
         /// <exception cref="NotFoundException">A categoria não existe.</exception>

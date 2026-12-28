@@ -5,7 +5,81 @@ Accept: application/json
 
 ###
 
-GET {{CashBox.API_HostAddress}}/weatherforecast/
+GET {{CashBox.API_HostAddress}}/api/recurring-expenses
 Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/recurring-expenses/1
+Accept: application/json
+
+###
+
+POST {{CashBox.API_HostAddress}}/api/recurring-expenses
+Content-Type: application/json
+
+{
+  "description": "Internet",
+  "type": "Monthly",
+  "startDate": "2026-12-10",
+  "billingDay": 10,
+  "paymentMethod": "BankTransfer",
+  "amountCents": 9990,
+  "categoryId": "cartao-fatura"
+}
+
+###
+
+PUT {{CashBox.API_HostAddress}}/api/recurring-expenses/1
+Content-Type: application/json
+
+{
+  "description": "Internet",
+  "type": "Monthly",
+  "startDate": "2026-12-10",
+  "billingDay": 15,
+  "paymentMethod": "BankTransfer",
+  "amountCents": 10990,
+  "categoryId": "cartao-fatura",
+  "isActive": true
+}
+
+###
+
+DELETE {{CashBox.API_HostAddress}}/api/recurring-expenses/1
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/categories
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/categories/moradia
+Accept: application/json
+
+###
+
+POST {{CashBox.API_HostAddress}}/api/categories
+Content-Type: application/json
+
+{
+  "name": "Moradia",
+  "notes": "Aluguel, luz e internet"
+}
+
+###
+
+PUT {{CashBox.API_HostAddress}}/api/categories/moradia
+Content-Type: application/json
+
+{
+  "name": "Casa",
+  "notes": "Aluguel, luz e internet"
+}
+
+###
+
+DELETE {{CashBox.API_HostAddress}}/api/categories/moradia
 
 ###

@@ -1,5 +1,7 @@
 using CashBox.Commons.Domains;
+using CashBox.Commons.Exceptions;
 using CashBox.Commons.Interfaces.Repositories;
+using CashBox.Repository.Helpers;
 using Microsoft.EntityFrameworkCore;
 
 namespace CashBox.Repository.Repositories
@@ -15,6 +17,9 @@ namespace CashBox.Repository.Repositories
         public Task<Category?> FindAsync(string id, CancellationToken cancellationToken) =>
             context.Categories.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
+        public Task<Category?> FindByNameAsync(string name, CancellationToken cancellationToken) =>
+            context.Categories.FirstOrDefaultAsync(x => x.Name == name, cancellationToken);
+
         public Task<bool> ExistsAsync(string id, CancellationToken cancellationToken) =>
             context.Categories.AnyAsync(x => x.Id == id, cancellationToken);
 
@@ -26,19 +31,32 @@ namespace CashBox.Repository.Repositories
         public async Task AddAsync(Category entity, CancellationToken cancellationToken)
         {
             context.Categories.Add(entity);
-            await context.SaveChangesAsync(cancellationToken);
+            await SaveAsync(cancellationToken);
         }
 
         public async Task UpdateAsync(Category entity, CancellationToken cancellationToken)
         {
             context.Categories.Update(entity);
-            await context.SaveChangesAsync(cancellationToken);
+            await SaveAsync(cancellationToken);
         }
 
         public async Task DeleteAsync(Category entity, CancellationToken cancellationToken)
         {
             context.Categories.Remove(entity);
             await context.SaveChangesAsync(cancellationToken);
+        }
+
+        private async Task SaveAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                await context.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException exception) when (exception.IsUniqueViolation())
+            {
+                throw new UniqueKeyException(
+                    exception.GetUniqueFields(), "Já existe uma categoria com esse nome.");
+            }
         }
     }
 }

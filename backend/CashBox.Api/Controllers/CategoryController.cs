@@ -10,7 +10,7 @@ namespace CashBox.Api.Controllers
     [ApiController]
     [ValidationErrorFilter]
     [Route("api/categories")]
-    public class CategoriesController(ICategoryService service) : ControllerBase
+    public class CategoryController(ICategoryService service) : ControllerBase
     {
         [HttpGet]
         public async Task<IEnumerable<CategoryResponse>> List(CancellationToken cancellationToken)
@@ -40,6 +40,7 @@ namespace CashBox.Api.Controllers
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
         public async Task<ActionResult<CategoryResponse>> Create(
             CategoryRequest request, CancellationToken cancellationToken)
         {
@@ -53,12 +54,17 @@ namespace CashBox.Api.Controllers
             {
                 return BadRequest(ValidationErrorFilterAttribute.CreateResponse(exception));
             }
+            catch (UniqueKeyException exception)
+            {
+                return Conflict(new ErrorResponse(exception.Message, exception.Code));
+            }
         }
 
         /// <summary>Altera o nome e a observação. O Id continua o mesmo.</summary>
         [HttpPut("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
         [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<CategoryResponse>> Update(
             string id, CategoryRequest request, CancellationToken cancellationToken)
@@ -76,6 +82,10 @@ namespace CashBox.Api.Controllers
             catch (FieldException exception)
             {
                 return BadRequest(ValidationErrorFilterAttribute.CreateResponse(exception));
+            }
+            catch (UniqueKeyException exception)
+            {
+                return Conflict(new ErrorResponse(exception.Message, exception.Code));
             }
         }
 

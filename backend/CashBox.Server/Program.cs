@@ -42,4 +42,8 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+// Mostra no log o endereço e a porta, assim que a API estiver pronta para receber requisições.
+app.Lifetime.ApplicationStarted.Register(() =>
+    app.Logger.LogInformation("Meu Caixa rodando em {Urls}", string.Join(" e ", app.Urls)));
+
 app.Run();

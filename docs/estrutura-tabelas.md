@@ -80,7 +80,7 @@ Classifica apenas gastos: saídas e gastos do cartão. Entradas não têm catego
 | Campo | Em português | SQLite | C# | Obrigatório | Chave | Observação |
 |---|---|---|---|---|---|---|
 | Id | Identificador | TEXT | string | Sim | PK | Até 15 caracteres. Gerado a partir do `Name`, não é digitado |
-| Name | Nome | TEXT | string | Sim | | Até 15 caracteres, para o `Id` sempre caber. Único |
+| Name | Nome | TEXT | string | Sim | | Até 15 caracteres, para o `Id` sempre caber. Único, sem diferenciar maiúsculas de minúsculas |
 | Notes | Observação | TEXT | string? | Não | | Até 500 caracteres. Informação extra |
 
 **Como o `Id` é gerado:** o `Name` sem acentos, em minúsculas, com os espaços trocados por traço (`-`) e sem outros símbolos. Exemplos: "Alimentação" vira `alimentacao` e "Cartão Fatura" vira `cartao-fatura`.
@@ -94,7 +94,7 @@ Serve só para anotar de qual banco o dinheiro saiu (ou em qual entrou). O app n
 | Campo | Em português | SQLite | C# | Obrigatório | Chave | Observação |
 |---|---|---|---|---|---|---|
 | Id | Identificador | INTEGER | int | Sim | PK | |
-| Name | Nome | TEXT | string | Sim | | Até 60 caracteres. Único |
+| Name | Nome | TEXT | string | Sim | | Até 60 caracteres. Único, sem diferenciar maiúsculas de minúsculas |
 | IsActive | Ativo | INTEGER | bool | Sim | | Padrão: 1 |
 
 ### RecurringExpense (Despesa)

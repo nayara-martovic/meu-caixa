@@ -8,7 +8,7 @@ namespace CashBox.Api.Middlewares
 {
     /// <summary>
     /// Devolve as exceções no formato ErrorResponse. O status vem da exceção base:
-    /// BadRequestException, NotFoundException ou ConflitException.
+    /// BadRequestException, NotFoundException ou ConflictException.
     /// </summary>
     public class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorHandlingMiddleware> logger)
     {

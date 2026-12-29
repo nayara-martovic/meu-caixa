@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using CashBox.Api.Middlewares;
 using CashBox.Api.Services;
 using CashBox.Commons.Interfaces.Repositories;
 using CashBox.Commons.Interfaces.Services;

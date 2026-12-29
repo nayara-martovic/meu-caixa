@@ -23,6 +23,6 @@ namespace CashBox.Commons.Exceptions
         : CashBoxException(message, code, HttpStatusCode.NotFound);
 
     /// <summary>Base dos erros 409: a operação não é permitida no estado atual dos dados.</summary>
-    public class ConflitException(string message, string code = "CONFLICT")
+    public class ConflictException(string message, string code = "CONFLICT")
         : CashBoxException(message, code, HttpStatusCode.Conflict);
 }

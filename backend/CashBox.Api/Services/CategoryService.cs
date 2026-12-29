@@ -77,7 +77,7 @@ namespace CashBox.Api.Services
             if (sameName is not null && sameName.Id != currentId)
             {
                 throw new AlreadyExistsException(
-                    $"Já existe uma categoria com o nome \"{sameName.Name}\".", nameof(CategoryRequest.Name));
+                    $"Já existe uma categoria com o nome \"{sameName.Name}\".");
             }
 
             // Os nomes podem ser diferentes e gerar o mesmo Id, como "Saúde" e "saude".
@@ -86,8 +86,7 @@ namespace CashBox.Api.Services
             if (otherCategory is not null && otherCategory.Id != currentId)
             {
                 throw new AlreadyExistsException(
-                    $"O identificador \"{generatedId}\" já é usado pela categoria \"{otherCategory.Name}\".",
-                    nameof(CategoryRequest.Name));
+                    $"O identificador \"{generatedId}\" já é usado pela categoria \"{otherCategory.Name}\".");
             }
         }
 

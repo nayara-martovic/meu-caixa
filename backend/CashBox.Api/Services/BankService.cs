@@ -59,7 +59,7 @@ namespace CashBox.Api.Services
             if (sameName is not null && sameName.Id != currentId)
             {
                 throw new AlreadyExistsException(
-                    $"Já existe um banco com o nome \"{sameName.Name}\".", nameof(BankRequest.Name));
+                    $"Já existe um banco com o nome \"{sameName.Name}\".");
             }
         }
 

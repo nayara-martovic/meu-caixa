@@ -54,13 +54,12 @@ namespace CashBox.Api.Services
         /// <summary>Lança uma exceção se o nome já for de outro banco. Sem currentId, é um banco novo.</summary>
         private async Task ValidateNameAsync(string name, int? currentId, CancellationToken cancellationToken)
         {
-            var trimmedName = name.Trim();
-            var sameName = await repository.FindByNameAsync(trimmedName, cancellationToken);
+            var sameName = await repository.FindByNameAsync(name.Trim(), cancellationToken);
 
             if (sameName is not null && sameName.Id != currentId)
             {
                 throw new AlreadyExistsException(
-                    $"Já existe um banco com o nome \"{trimmedName}\".", nameof(BankRequest.Name));
+                    $"Já existe um banco com o nome \"{sameName.Name}\".", nameof(BankRequest.Name));
             }
         }
 

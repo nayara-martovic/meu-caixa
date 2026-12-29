@@ -72,13 +72,12 @@ namespace CashBox.Api.Services
                     "O nome precisa ter pelo menos uma letra ou número.", nameof(CategoryRequest.Name));
             }
 
-            var trimmedName = name.Trim();
-            var sameName = await repository.FindByNameAsync(trimmedName, cancellationToken);
+            var sameName = await repository.FindByNameAsync(name.Trim(), cancellationToken);
 
             if (sameName is not null && sameName.Id != currentId)
             {
                 throw new AlreadyExistsException(
-                    $"Já existe uma categoria com o nome \"{trimmedName}\".", nameof(CategoryRequest.Name));
+                    $"Já existe uma categoria com o nome \"{sameName.Name}\".", nameof(CategoryRequest.Name));
             }
 
             // Os nomes podem ser diferentes e gerar o mesmo Id, como "Saúde" e "saude".

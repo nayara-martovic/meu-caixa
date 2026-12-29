@@ -9,6 +9,7 @@ namespace CashBox.Commons.Interfaces.Repositories
 
         Task<Category?> FindAsync(string id, CancellationToken cancellationToken);
 
+        /// <summary>Busca pelo nome, sem diferenciar maiúsculas de minúsculas.</summary>
         Task<Category?> FindByNameAsync(string name, CancellationToken cancellationToken);
 
         Task<bool> ExistsAsync(string id, CancellationToken cancellationToken);

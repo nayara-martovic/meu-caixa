@@ -17,8 +17,13 @@ namespace CashBox.Repository.Repositories
         public Task<Category?> FindAsync(string id, CancellationToken cancellationToken) =>
             context.Categories.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-        public Task<Category?> FindByNameAsync(string name, CancellationToken cancellationToken) =>
-            context.Categories.FirstOrDefaultAsync(x => x.Name == name, cancellationToken);
+        public async Task<Category?> FindByNameAsync(string name, CancellationToken cancellationToken)
+        {
+            // Compara fora do banco, porque o SQLite não trata "Ú" e "ú" como a mesma letra.
+            var entities = await context.Categories.AsNoTracking().ToListAsync(cancellationToken);
+
+            return entities.Find(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+        }
 
         public Task<bool> ExistsAsync(string id, CancellationToken cancellationToken) =>
             context.Categories.AnyAsync(x => x.Id == id, cancellationToken);

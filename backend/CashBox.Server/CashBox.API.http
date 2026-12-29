@@ -83,3 +83,36 @@ Content-Type: application/json
 DELETE {{CashBox.API_HostAddress}}/api/categories/moradia
 
 ###
+
+GET {{CashBox.API_HostAddress}}/api/banks
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/banks/1
+Accept: application/json
+
+###
+
+POST {{CashBox.API_HostAddress}}/api/banks
+Content-Type: application/json
+
+{
+  "name": "Nubank"
+}
+
+###
+
+PUT {{CashBox.API_HostAddress}}/api/banks/1
+Content-Type: application/json
+
+{
+  "name": "Nubank",
+  "isActive": false
+}
+
+###
+
+DELETE {{CashBox.API_HostAddress}}/api/banks/1
+
+###

@@ -13,7 +13,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<CashBoxDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("CashBox")));
 
+builder.Services.AddScoped<IBankRepository, BankRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+
+builder.Services.AddScoped<IBankService, BankService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddControllers()

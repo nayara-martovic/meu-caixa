@@ -104,7 +104,8 @@ Cadastro de contas que se repetem ou são parceladas. Cada cobrança dela vira u
 | Campo | Em português | SQLite | C# | Obrigatório | Chave | Observação |
 |---|---|---|---|---|---|---|
 | Id | Identificador | INTEGER | int | Sim | PK | |
-| Description | Descrição | TEXT | string | Sim | | Até 120 caracteres |
+| Description | Descrição | TEXT | string | Sim | | Até 120 caracteres. Único |
+| NormalizedDescription | Descrição normalizada | TEXT | string | Sim | | Até 120 caracteres. Gerado pela aplicação: a `Description` em minúsculas e sem acentos |
 | Type | Tipo | TEXT | enum | Sim | | `Monthly`, `Yearly` ou `Installment` |
 | IsVariableAmount | Valor variável | INTEGER | bool | Sim | | Padrão: 0. Se 1, o valor é uma estimativa e é corrigido em cada cobrança |
 | StartDate | Data de início | TEXT | DateOnly | Sim | | Na anual, também define o mês da cobrança |

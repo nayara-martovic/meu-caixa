@@ -17,6 +17,9 @@ namespace CashBox.Repository.Configurations
             builder.Property(x => x.Description)
                 .HasMaxLength(120);
 
+            builder.Property(x => x.NormalizedDescription)
+                .HasMaxLength(120);
+
             builder.Property(x => x.Type)
                 .HasConversion<string>();
 
@@ -28,6 +31,12 @@ namespace CashBox.Repository.Configurations
 
             builder.Property(x => x.IsActive)
                 .HasDefaultValue(true);
+
+            builder.HasIndex(x => x.Description)
+                .IsUnique();
+
+            // Só para a busca ser rápida. A chave única é a Description.
+            builder.HasIndex(x => x.NormalizedDescription);
 
             builder.HasOne(x => x.Category)
                 .WithMany()

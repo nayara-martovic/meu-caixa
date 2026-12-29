@@ -1,3 +1,4 @@
+using CashBox.Api.Helpers;
 using CashBox.Commons.Contracts;
 using CashBox.Commons.Domains;
 using CashBox.Commons.Exceptions;
@@ -17,6 +18,8 @@ namespace CashBox.Api.Services
 
         public async Task<Bank> CreateAsync(BankRequest request, CancellationToken cancellationToken)
         {
+            RequestValidator.Validate(request);
+
             await ValidateNameAsync(request.Name!, null, cancellationToken);
 
             var entity = new Bank();
@@ -29,6 +32,8 @@ namespace CashBox.Api.Services
 
         public async Task<Bank> UpdateAsync(int id, BankRequest request, CancellationToken cancellationToken)
         {
+            RequestValidator.Validate(request);
+
             var entity = await GetAsync(id, cancellationToken);
 
             await ValidateNameAsync(request.Name!, id, cancellationToken);

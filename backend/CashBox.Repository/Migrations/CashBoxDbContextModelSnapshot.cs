@@ -15,7 +15,7 @@ partial class CashBoxDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229192742_AddUniqueIndexToCreditCardName";
+    public override string LastMigrationId => "20261229203441_AddNormalizedDescriptionToRecurringExpense";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -488,6 +488,12 @@ partial class CashBoxDbContextModelSnapshot : ModelSnapshot
                     .HasDefaultValue(false)
                     .HasColumnName("is_variable_amount");
 
+                b.Property<string>("NormalizedDescription")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("normalized_description");
+
                 b.Property<string>("PaymentMethod")
                     .IsRequired()
                     .HasColumnType("TEXT")
@@ -513,6 +519,13 @@ partial class CashBoxDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CreditCardId")
                     .HasDatabaseName("ix_recurring_expense_credit_card_id");
+
+                b.HasIndex("Description")
+                    .IsUnique()
+                    .HasDatabaseName("ix_recurring_expense_description");
+
+                b.HasIndex("NormalizedDescription")
+                    .HasDatabaseName("ix_recurring_expense_normalized_description");
 
                 b.ToTable("recurring_expense");
             });

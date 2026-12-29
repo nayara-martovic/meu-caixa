@@ -15,6 +15,10 @@ namespace CashBox.Repository.Helpers
                 SqliteExtendedErrorCode: SQLITE_CONSTRAINT_UNIQUE or SQLITE_CONSTRAINT_PRIMARYKEY
             };
 
+        /// <summary>Indica violação de chave estrangeira. O SQLite não informa qual foi o vínculo.</summary>
+        public static bool IsForeignKeyViolation(this DbUpdateException exception) =>
+            exception.InnerException is SqliteException { SqliteExtendedErrorCode: SQLITE_CONSTRAINT_FOREIGNKEY };
+
         /// <summary>Propriedades da chave única violada. Vazio se não for possível identificar.</summary>
         public static IReadOnlyList<string> GetUniqueFields(this DbUpdateException exception)
         {

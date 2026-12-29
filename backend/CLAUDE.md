@@ -104,6 +104,8 @@ Na validação do request, com status 400, o JSON também tem a lista `errors`, 
 ### Validações na service
 
 - As validações de regra de negócio ficam dentro da própria função da service, como `CreateAsync`. A controller não chama uma função de validação antes. As validações simples de campo, como `[Required]`, continuam no request.
+- `CreateAsync` e `UpdateAsync` começam com `RequestValidator.Validate(request)`, de `CashBox.Api/Helpers`. Ele executa na service as validações escritas no request (os atributos e o método `Validate`), para valerem também quando a chamada vem de outra service. Não repita essas validações na service.
+- Se houver campos inválidos, o `RequestValidator` lança `InvalidRequestException`, com a lista em `Errors`. O JSON é o mesmo da validação do request.
 - Em caso de erro, a service lança uma exceção com a mensagem em português: uma já existente ou uma customizada de `CashBox.Commons/Exceptions`, como `NotFoundException` e `AlreadyExistsException`.
 - A service só lança a exceção. A controller não usa `try/catch`: o `ErrorHandlingMiddleware`, em `CashBox.Api/Middlewares`, captura e monta o JSON. O status e o `code` vêm da própria exceção.
 - Erros inesperados, que não são `CashBoxException`, viram 500 com o code `INTERNAL_ERROR`. O detalhe fica só no log.
@@ -113,9 +115,9 @@ Na validação do request, com status 400, o JSON também tem a lista `errors`, 
 ### Erros do banco no repository
 
 - O repository não conhece erros de negócio. Quem evita ou trata esses erros é a service.
-- O repository só converte o erro do banco em uma exceção genérica. Violação de chave única vira `UniqueKeyException`, com os campos da chave em `Fields`. Esse erro deve ser evitado ou tratado na service. Se ainda assim ninguém tratar, o middleware devolve 409 só com `message` e `code`.
+- O repository só converte o erro do banco em uma exceção genérica. Violação de chave única vira `UniqueKeyException`, com os campos da chave em `Fields`. Violação de chave estrangeira, ao criar ou alterar, vira `ForeignKeyException`. Esses erros devem ser evitados ou tratados na service. Se ainda assim ninguém tratar, o middleware devolve 409 só com `message` e `code`.
 - O `ValidationErrorFilterAttribute` é só para erros do `ModelState` e dos campos do request. Erros do banco não passam por ele.
-- As funções que identificam o erro do banco, como `IsUniqueViolation`, ficam em `CashBox.Repository/Helpers/DbUpdateExceptionHelper.cs`.
+- As funções que identificam o erro do banco, como `IsUniqueViolation` e `IsForeignKeyViolation`, ficam em `CashBox.Repository/Helpers/DbUpdateExceptionHelper.cs`.
 
 ### Exceções customizadas (`CashBox.Commons/Exceptions`)
 
@@ -124,6 +126,7 @@ Na validação do request, com status 400, o JSON também tem a lista `errors`, 
 - Toda exceção já tem um `Code` padrão e genérico, como `NOT_FOUND`.
 - O `Code` padrão pode ser trocado ao lançar a exceção. Só faça isso se o frontend precisar de um código específico.
 - Erros relacionados a um campo herdam de `FieldException`, que é uma `BadRequestException`, e têm a propriedade `Field`, com o nome da propriedade do request. A API converte para o nome do JSON (`Name` vira `name`).
+- A `InvalidRequestException` leva vários erros de campo de uma vez. Só o `RequestValidator` lança essa exceção. Para um erro de campo encontrado na service, use uma `FieldException`, como a `InvalidValueException`.
 
 ```csharp
 // Código padrão: NOT_FOUND
@@ -133,7 +136,7 @@ throw new NotFoundException("Categoria não encontrada.");
 throw new NotFoundException("Categoria não encontrada.", "CATEGORY_NOT_FOUND");
 
 // Erro de campo
-throw new AlreadyExistsException("Já existe uma categoria com esse nome.", nameof(CategoryRequest.Name));
+throw new InvalidValueException("O nome precisa ter pelo menos uma letra ou número.", nameof(CategoryRequest.Name));
 ```
 
 ## Migrations

@@ -20,9 +20,13 @@ namespace CashBox.Api.Middlewares
             }
             catch (CashBoxException exception) when (!context.Response.HasStarted)
             {
-                var response = exception is FieldException fieldException
-                    ? ValidationErrorFilterAttribute.CreateResponse(fieldException)
-                    : new ErrorResponse(exception.Message, exception.Code);
+                var response = exception switch
+                {
+                    InvalidRequestException invalidRequestException =>
+                        ValidationErrorFilterAttribute.CreateResponse(invalidRequestException),
+                    FieldException fieldException => ValidationErrorFilterAttribute.CreateResponse(fieldException),
+                    _ => new ErrorResponse(exception.Message, exception.Code)
+                };
 
                 await WriteAsync(context, (int)exception.StatusCode, response);
             }

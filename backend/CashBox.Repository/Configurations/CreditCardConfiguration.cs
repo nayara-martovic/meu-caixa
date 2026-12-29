@@ -17,6 +17,9 @@ namespace CashBox.Repository.Configurations
 
             builder.Property(x => x.IsActive)
                 .HasDefaultValue(true);
+
+            builder.HasIndex(x => x.Name)
+                .IsUnique();
         }
     }
 }

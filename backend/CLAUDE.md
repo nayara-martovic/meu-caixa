@@ -119,7 +119,7 @@ Na validação do request, com status 400, o JSON também tem a lista `errors`, 
 
 ### Exceções customizadas (`CashBox.Commons/Exceptions`)
 
-- `CashBoxException.cs` tem a `CashBoxException` e as três exceções base, que definem o status da resposta: `BadRequestException` (400), `NotFoundException` (404) e `ConflitException` (409).
+- `CashBoxException.cs` tem a `CashBoxException` e as três exceções base, que definem o status da resposta: `BadRequestException` (400), `NotFoundException` (404) e `ConflictException` (409).
 - Toda outra exceção customizada herda de uma dessas três, direto ou por meio da `FieldException`, e não define status.
 - Toda exceção já tem um `Code` padrão e genérico, como `NOT_FOUND`.
 - O `Code` padrão pode ser trocado ao lançar a exceção. Só faça isso se o frontend precisar de um código específico.

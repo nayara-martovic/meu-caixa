@@ -15,7 +15,7 @@ partial class CashBoxDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227195104_InitialCreate";
+    public override string LastMigrationId => "20261229192742_AddUniqueIndexToCreditCardName";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -123,6 +123,10 @@ partial class CashBoxDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id")
                     .HasName("pk_credit_card");
+
+                b.HasIndex("Name")
+                    .IsUnique()
+                    .HasDatabaseName("ix_credit_card_name");
 
                 b.ToTable("credit_card");
             });

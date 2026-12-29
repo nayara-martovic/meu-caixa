@@ -16,9 +16,11 @@ builder.Services.AddDbContext<CashBoxDbContext>(options =>
 
 builder.Services.AddScoped<IBankRepository, BankRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICreditCardRepository, CreditCardRepository>();
 
 builder.Services.AddScoped<IBankService, BankService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<ICreditCardService, CreditCardService>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>

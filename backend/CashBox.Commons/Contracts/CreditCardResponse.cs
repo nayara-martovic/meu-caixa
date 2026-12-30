@@ -1,12 +1,13 @@
 using CashBox.Commons.Domains;
+using CashBox.Commons.Helpers;
 
 namespace CashBox.Commons.Contracts
 {
     public record CreditCardResponse(
         int Id,
         string Name,
-        long CreditLimitCents,
-        long? MonthlySpendingGoalCents,
+        decimal CreditLimit,
+        decimal? MonthlySpendingGoal,
         int ClosingDay,
         int DueDay,
         bool IsActive)
@@ -14,8 +15,8 @@ namespace CashBox.Commons.Contracts
         public static CreditCardResponse FromEntity(CreditCard entity) => new(
             entity.Id,
             entity.Name,
-            entity.CreditLimitCents,
-            entity.MonthlySpendingGoalCents,
+            MoneyHelper.FromCents(entity.CreditLimitCents),
+            MoneyHelper.FromCents(entity.MonthlySpendingGoalCents),
             entity.ClosingDay,
             entity.DueDay,
             entity.IsActive);

@@ -1,5 +1,6 @@
 using CashBox.Commons.Domains;
 using CashBox.Commons.Enums;
+using CashBox.Commons.Helpers;
 
 namespace CashBox.Commons.Contracts
 {
@@ -13,8 +14,8 @@ namespace CashBox.Commons.Contracts
         int BillingDay,
         PaymentMethod PaymentMethod,
         int? InstallmentCount,
-        long? InstallmentAmountCents,
-        long AmountCents,
+        decimal? InstallmentAmount,
+        decimal Amount,
         string CategoryId,
         int? CreditCardId,
         int? BankId,
@@ -30,8 +31,8 @@ namespace CashBox.Commons.Contracts
             entity.BillingDay,
             entity.PaymentMethod,
             entity.InstallmentCount,
-            entity.InstallmentAmountCents,
-            entity.AmountCents,
+            MoneyHelper.FromCents(entity.InstallmentAmountCents),
+            MoneyHelper.FromCents(entity.AmountCents),
             entity.CategoryId,
             entity.CreditCardId,
             entity.BankId,

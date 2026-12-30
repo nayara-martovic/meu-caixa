@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using CashBox.Commons.Helpers;
 
 namespace CashBox.Commons.Contracts
 {
@@ -10,12 +11,14 @@ namespace CashBox.Commons.Contracts
         public string? Name { get; set; }
 
         [Required(ErrorMessage = "REQUIRED|Informe o limite do cartão.")]
-        [Range(0L, long.MaxValue, ErrorMessage = "OUT_OF_RANGE|O limite do cartão não pode ser negativo.")]
-        public long? CreditLimitCents { get; set; }
+        [Range(typeof(decimal), "0", MoneyHelper.MaxValue, ParseLimitsInInvariantCulture = true,
+            ErrorMessage = "OUT_OF_RANGE|O limite do cartão deve ser de 0 a 999.999.999.999,99.")]
+        public decimal? CreditLimit { get; set; }
 
         /// <summary>Vazio = sem meta.</summary>
-        [Range(0L, long.MaxValue, ErrorMessage = "OUT_OF_RANGE|A meta de gasto mensal não pode ser negativa.")]
-        public long? MonthlySpendingGoalCents { get; set; }
+        [Range(typeof(decimal), "0", MoneyHelper.MaxValue, ParseLimitsInInvariantCulture = true,
+            ErrorMessage = "OUT_OF_RANGE|A meta de gasto mensal deve ser de 0 a 999.999.999.999,99.")]
+        public decimal? MonthlySpendingGoal { get; set; }
 
         [Required(ErrorMessage = "REQUIRED|Informe o dia do fechamento.")]
         [Range(1, 31, ErrorMessage = "OUT_OF_RANGE|O dia do fechamento deve ser de 1 a 31.")]

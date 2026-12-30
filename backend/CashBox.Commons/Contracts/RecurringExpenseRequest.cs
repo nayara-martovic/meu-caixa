@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using CashBox.Commons.Enums;
+using CashBox.Commons.Helpers;
 
 namespace CashBox.Commons.Contracts
 {
@@ -30,12 +31,14 @@ namespace CashBox.Commons.Contracts
         [Range(1, int.MaxValue, ErrorMessage = "OUT_OF_RANGE|A quantidade de parcelas deve ser 1 ou mais.")]
         public int? InstallmentCount { get; set; }
 
-        [Range(1L, long.MaxValue, ErrorMessage = "OUT_OF_RANGE|O valor da parcela deve ser maior que zero.")]
-        public long? InstallmentAmountCents { get; set; }
+        [Range(typeof(decimal), MoneyHelper.MinValue, MoneyHelper.MaxValue, ParseLimitsInInvariantCulture = true,
+            ErrorMessage = "OUT_OF_RANGE|O valor da parcela deve ser de 0,01 a 999.999.999.999,99.")]
+        public decimal? InstallmentAmount { get; set; }
 
         /// <summary>Obrigatório sem parcelas. Com parcelas, é ignorado e calculado pela aplicação.</summary>
-        [Range(1L, long.MaxValue, ErrorMessage = "OUT_OF_RANGE|O valor deve ser maior que zero.")]
-        public long? AmountCents { get; set; }
+        [Range(typeof(decimal), MoneyHelper.MinValue, MoneyHelper.MaxValue, ParseLimitsInInvariantCulture = true,
+            ErrorMessage = "OUT_OF_RANGE|O valor deve ser de 0,01 a 999.999.999.999,99.")]
+        public decimal? Amount { get; set; }
 
         [Required(ErrorMessage = "REQUIRED|Informe a categoria.")]
         public string? CategoryId { get; set; }
@@ -54,26 +57,26 @@ namespace CashBox.Commons.Contracts
                     "INVALID_VALUE|A data de fim não pode ser anterior à data de início.", [nameof(EndDate)]);
             }
 
-            if (InstallmentCount is null != InstallmentAmountCents is null)
+            if (InstallmentCount is null != InstallmentAmount is null)
             {
                 yield return new ValidationResult(
                     "REQUIRED|Informe a quantidade e o valor das parcelas juntos, ou deixe os dois vazios.",
-                    [nameof(InstallmentCount), nameof(InstallmentAmountCents)]);
+                    [nameof(InstallmentCount), nameof(InstallmentAmount)]);
             }
             else if (InstallmentCount is null && Type == RecurringExpenseType.Installment)
             {
                 yield return new ValidationResult(
                     "REQUIRED|A despesa parcelada precisa da quantidade e do valor das parcelas.",
-                    [nameof(InstallmentCount), nameof(InstallmentAmountCents)]);
+                    [nameof(InstallmentCount), nameof(InstallmentAmount)]);
             }
-            else if (InstallmentCount is null && AmountCents is null)
+            else if (InstallmentCount is null && Amount is null)
             {
-                yield return new ValidationResult("REQUIRED|Informe o valor.", [nameof(AmountCents)]);
+                yield return new ValidationResult("REQUIRED|Informe o valor.", [nameof(Amount)]);
             }
-            else if (InstallmentAmountCents > long.MaxValue / InstallmentCount)
+            else if (InstallmentAmount * InstallmentCount > MoneyHelper.MaxAmount)
             {
                 yield return new ValidationResult(
-                    "OUT_OF_RANGE|O valor total das parcelas é grande demais.", [nameof(InstallmentAmountCents)]);
+                    "OUT_OF_RANGE|O valor total das parcelas pode ser até 999.999.999.999,99.", [nameof(InstallmentAmount)]);
             }
 
             var isCredit = PaymentMethod == Enums.PaymentMethod.Credit;

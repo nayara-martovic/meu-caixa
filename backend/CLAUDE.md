@@ -9,8 +9,8 @@ O banco é SQLite, acessado com Entity Framework Core.
 - O pacote `EFCore.NamingConventions`, ligado no `CashBoxDbContext`, converte colunas, chaves e índices. Não use `HasColumnName` só para isso.
 - O nome da tabela é escrito na classe de configuração, já em `snake_case`: `builder.ToTable("credit_card_transaction")`.
 - SQL escrito à mão, como em `HasComputedColumnSql`, usa os nomes do banco: `original_amount_cents`, não `OriginalAmountCents`.
-- Enums são salvos como texto, com o nome da opção no código: `HasConversion<string>()`.
-- Exceção: `PaymentMethod` é salvo em português, com o texto do `EnumMember` de cada opção: `HasConversion(new EnumMemberConverter<PaymentMethod>())`.
+- Todo enum salvo no banco é gravado como texto em português, sem acentos nem espaços. As opções ficam em inglês no código, e o texto salvo vai no `EnumMember` de cada uma: `HasConversion(new EnumMemberConverter<PaymentMethod>())`.
+- `InvestmentType` já tem as opções em português no código, então usa só `HasConversion<string>()`.
 
 ## Classes de entidade (`CashBox.Commons/Domains`)
 
@@ -41,6 +41,14 @@ public RecurringExpense? RecurringExpense { get; set; }
 - `CashBox.Commons/Contracts`: o que a API recebe e devolve, com os sufixos `Request` e `Response`. Exemplos: `CategoryRequest` e `CategoryResponse`.
 - `CashBox.Commons/Dtos`: o que é usado só internamente, entre services ou entre service e repository, com o sufixo `Dto`.
 - As duas pastas ficam no Commons porque as interfaces usam essas classes, e o Commons não pode referenciar o Api.
+
+### Valores em dinheiro
+
+- Na API, os valores são recebidos e devolvidos em reais, com casas decimais (`decimal`), e sem sufixo no nome: `Amount`, `CreditLimit`.
+- Nas entidades e no banco, continuam em centavos (`long`), com o sufixo `Cents`: `AmountCents`, `CreditLimitCents`.
+- A conversão é feita só com o `MoneyHelper`, de `CashBox.Commons/Helpers`: `ToCents` na service, ao preencher a entidade, e `FromCents` no `Response`.
+- `ToCents` trunca na segunda casa decimal, sem arredondar: `10.999` vira `1099`.
+- No request, os limites do `[Range]` usam `MoneyHelper.MinValue` e `MoneyHelper.MaxValue`. O mínimo é `0.01` quando o valor não pode ser zero, porque um valor menor seria truncado para zero.
 
 ## Services, repositories e injeção de dependências
 

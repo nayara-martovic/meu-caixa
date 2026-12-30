@@ -1,4 +1,6 @@
 using CashBox.Commons.Domains;
+using CashBox.Commons.Enums;
+using CashBox.Repository.Converters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -13,7 +15,7 @@ namespace CashBox.Repository.Configurations
             builder.HasKey(x => x.Id);
 
             builder.Property(x => x.Type)
-                .HasConversion<string>();
+                .HasConversion(new EnumMemberConverter<InvestmentTransactionType>());
 
             // Ao excluir o investimento, os movimentos são excluídos junto.
             builder.HasOne(x => x.Investment)

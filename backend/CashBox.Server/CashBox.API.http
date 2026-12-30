@@ -24,7 +24,7 @@ Content-Type: application/json
   "startDate": "2026-12-10",
   "billingDay": 10,
   "paymentMethod": "BankTransfer",
-  "amountCents": 9990,
+  "amount": 99.90,
   "categoryId": "cartao-fatura"
 }
 
@@ -39,7 +39,7 @@ Content-Type: application/json
   "startDate": "2026-12-10",
   "billingDay": 15,
   "paymentMethod": "BankTransfer",
-  "amountCents": 10990,
+  "amount": 109.90,
   "categoryId": "cartao-fatura",
   "isActive": true
 }
@@ -114,5 +114,46 @@ Content-Type: application/json
 ###
 
 DELETE {{CashBox.API_HostAddress}}/api/banks/1
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/credit-cards
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/credit-cards/1
+Accept: application/json
+
+###
+
+POST {{CashBox.API_HostAddress}}/api/credit-cards
+Content-Type: application/json
+
+{
+  "name": "Nubank",
+  "creditLimit": 5000.00,
+  "monthlySpendingGoal": 1500.00,
+  "closingDay": 3,
+  "dueDay": 10
+}
+
+###
+
+PUT {{CashBox.API_HostAddress}}/api/credit-cards/1
+Content-Type: application/json
+
+{
+  "name": "Nubank",
+  "creditLimit": 6500.50,
+  "monthlySpendingGoal": 2000.00,
+  "closingDay": 3,
+  "dueDay": 10,
+  "isActive": true
+}
+
+###
+
+DELETE {{CashBox.API_HostAddress}}/api/credit-cards/1
 
 ###

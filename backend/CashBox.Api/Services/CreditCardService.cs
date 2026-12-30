@@ -2,6 +2,7 @@ using CashBox.Api.Helpers;
 using CashBox.Commons.Contracts;
 using CashBox.Commons.Domains;
 using CashBox.Commons.Exceptions;
+using CashBox.Commons.Helpers;
 using CashBox.Commons.Interfaces.Repositories;
 using CashBox.Commons.Interfaces.Services;
 
@@ -73,8 +74,8 @@ namespace CashBox.Api.Services
         private static void Apply(CreditCardRequest request, CreditCard entity)
         {
             entity.Name = request.Name!.Trim();
-            entity.CreditLimitCents = request.CreditLimitCents!.Value;
-            entity.MonthlySpendingGoalCents = request.MonthlySpendingGoalCents;
+            entity.CreditLimitCents = MoneyHelper.ToCents(request.CreditLimit!.Value);
+            entity.MonthlySpendingGoalCents = MoneyHelper.ToCents(request.MonthlySpendingGoal);
             entity.ClosingDay = request.ClosingDay!.Value;
             entity.DueDay = request.DueDay!.Value;
             entity.IsActive = request.IsActive;

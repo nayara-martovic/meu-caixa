@@ -4,6 +4,7 @@ using CashBox.Api.Helpers;
 using CashBox.Commons.Contracts;
 using CashBox.Commons.Domains;
 using CashBox.Commons.Exceptions;
+using CashBox.Commons.Helpers;
 using CashBox.Commons.Interfaces.Repositories;
 using CashBox.Commons.Interfaces.Services;
 
@@ -128,9 +129,9 @@ namespace CashBox.Api.Services
             entity.BillingDay = request.BillingDay!.Value;
             entity.PaymentMethod = request.PaymentMethod!.Value;
             entity.InstallmentCount = request.InstallmentCount;
-            entity.InstallmentAmountCents = request.InstallmentAmountCents;
-            entity.AmountCents = request.InstallmentCount * request.InstallmentAmountCents
-                ?? request.AmountCents!.Value;
+            entity.InstallmentAmountCents = MoneyHelper.ToCents(request.InstallmentAmount);
+            entity.AmountCents = request.InstallmentCount * entity.InstallmentAmountCents
+                ?? MoneyHelper.ToCents(request.Amount!.Value);
             entity.CategoryId = request.CategoryId!;
             entity.CreditCardId = request.CreditCardId;
             entity.BankId = request.BankId;

@@ -21,7 +21,7 @@ namespace CashBox.Repository.Configurations
                 .HasMaxLength(120);
 
             builder.Property(x => x.Type)
-                .HasConversion<string>();
+                .HasConversion(new EnumMemberConverter<RecurringExpenseType>());
 
             builder.Property(x => x.IsVariableAmount)
                 .HasDefaultValue(false);

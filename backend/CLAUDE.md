@@ -127,6 +127,7 @@ Na validação do request, com status 400, o JSON também tem a lista `errors`, 
 - O `Code` padrão pode ser trocado ao lançar a exceção. Só faça isso se o frontend precisar de um código específico.
 - Erros relacionados a um campo herdam de `FieldException`, que é uma `BadRequestException`, e têm a propriedade `Field`, com o nome da propriedade do request. A API converte para o nome do JSON (`Name` vira `name`).
 - A `InvalidRequestException` leva vários erros de campo de uma vez. Só o `RequestValidator` lança essa exceção. Para um erro de campo encontrado na service, use uma `FieldException`, como a `InvalidValueException`.
+- Quando um campo do request aponta para um registro que não existe, como `CategoryId`, use `ReferenceNotFoundException`, que é uma `FieldException` (400). A `NotFoundException` (404) é só para o registro do endereço chamado, como em `GET /api/categories/{id}`.
 
 ```csharp
 // Código padrão: NOT_FOUND
@@ -137,6 +138,9 @@ throw new NotFoundException("Categoria não encontrada.", "CATEGORY_NOT_FOUND");
 
 // Erro de campo
 throw new InvalidValueException("O nome precisa ter pelo menos uma letra ou número.", nameof(CategoryRequest.Name));
+
+// Campo que aponta para um registro inexistente
+throw new ReferenceNotFoundException("Categoria não encontrada.", nameof(RecurringExpenseRequest.CategoryId));
 ```
 
 ## Migrations

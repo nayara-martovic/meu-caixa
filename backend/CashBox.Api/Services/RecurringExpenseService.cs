@@ -87,19 +87,19 @@ namespace CashBox.Api.Services
         {
             if (!await categoryRepository.ExistsAsync(request.CategoryId!, cancellationToken))
             {
-                throw new InvalidValueException("Categoria não encontrada.", nameof(request.CategoryId));
+                throw new ReferenceNotFoundException("Categoria não encontrada.", nameof(request.CategoryId));
             }
 
             if (request.CreditCardId is int creditCardId
                 && !await creditCardRepository.ExistsAsync(creditCardId, cancellationToken))
             {
-                throw new InvalidValueException("Cartão não encontrado.", nameof(request.CreditCardId));
+                throw new ReferenceNotFoundException("Cartão não encontrado.", nameof(request.CreditCardId));
             }
 
             if (request.BankId is int bankId
                 && !await bankRepository.ExistsAsync(bankId, cancellationToken))
             {
-                throw new InvalidValueException("Banco não encontrado.", nameof(request.BankId));
+                throw new ReferenceNotFoundException("Banco não encontrado.", nameof(request.BankId));
             }
         }
 

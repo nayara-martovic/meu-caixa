@@ -13,7 +13,7 @@ namespace CashBox.Commons.Interfaces.Services
 
         /// <exception cref="InvalidRequestException">Algum campo do request é inválido.</exception>
         /// <exception cref="AlreadyExistsException">A descrição já é de outra despesa.</exception>
-        /// <exception cref="InvalidValueException">A categoria, o cartão ou o banco informado não existe.</exception>
+        /// <exception cref="ReferenceNotFoundException">A categoria, o cartão ou o banco informado não existe.</exception>
         /// <exception cref="UniqueKeyException">Outra gravação usou a descrição ao mesmo tempo.</exception>
         /// <exception cref="ForeignKeyException">A categoria, o cartão ou o banco foi excluído ao mesmo tempo.</exception>
         Task<RecurringExpense> CreateAsync(RecurringExpenseRequest request, CancellationToken cancellationToken);
@@ -21,7 +21,7 @@ namespace CashBox.Commons.Interfaces.Services
         /// <exception cref="InvalidRequestException">Algum campo do request é inválido.</exception>
         /// <exception cref="NotFoundException">A despesa não existe.</exception>
         /// <exception cref="AlreadyExistsException">A descrição já é de outra despesa.</exception>
-        /// <exception cref="InvalidValueException">A categoria, o cartão ou o banco informado não existe.</exception>
+        /// <exception cref="ReferenceNotFoundException">A categoria, o cartão ou o banco informado não existe.</exception>
         /// <exception cref="UniqueKeyException">Outra gravação usou a descrição ao mesmo tempo.</exception>
         /// <exception cref="ForeignKeyException">A categoria, o cartão ou o banco foi excluído ao mesmo tempo.</exception>
         Task<RecurringExpense> UpdateAsync(

@@ -10,6 +10,21 @@ Accept: application/json
 
 ###
 
+GET {{CashBox.API_HostAddress}}/api/recurring-expenses?paymentMethod=Credit
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/recurring-expenses?type=Monthly
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/recurring-expenses?paymentMethod=Credit&type=Installment
+Accept: application/json
+
+###
+
 GET {{CashBox.API_HostAddress}}/api/recurring-expenses/1
 Accept: application/json
 

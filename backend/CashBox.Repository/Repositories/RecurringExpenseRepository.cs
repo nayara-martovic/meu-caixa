@@ -1,4 +1,5 @@
 using CashBox.Commons.Domains;
+using CashBox.Commons.Enums;
 using CashBox.Commons.Exceptions;
 using CashBox.Commons.Interfaces.Repositories;
 using CashBox.Repository.Helpers;
@@ -8,9 +9,12 @@ namespace CashBox.Repository.Repositories
 {
     public class RecurringExpenseRepository(CashBoxDbContext context) : IRecurringExpenseRepository
     {
-        public Task<List<RecurringExpense>> ListAsync(CancellationToken cancellationToken) =>
+        public Task<List<RecurringExpense>> ListAsync(
+            PaymentMethod? paymentMethod, RecurringExpenseType? type, CancellationToken cancellationToken) =>
             context.RecurringExpenses
                 .AsNoTracking()
+                .Where(x => paymentMethod == null || x.PaymentMethod == paymentMethod)
+                .Where(x => type == null || x.Type == type)
                 .OrderBy(x => x.Description)
                 .ToListAsync(cancellationToken);
 

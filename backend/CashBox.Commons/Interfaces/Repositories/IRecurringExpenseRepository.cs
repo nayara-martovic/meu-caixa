@@ -1,11 +1,14 @@
 using CashBox.Commons.Domains;
+using CashBox.Commons.Enums;
 using CashBox.Commons.Exceptions;
 
 namespace CashBox.Commons.Interfaces.Repositories
 {
     public interface IRecurringExpenseRepository
     {
-        Task<List<RecurringExpense>> ListAsync(CancellationToken cancellationToken);
+        /// <summary>Lista em ordem de descrição. Cada filtro é opcional: sem nenhum, traz todas as despesas.</summary>
+        Task<List<RecurringExpense>> ListAsync(
+            PaymentMethod? paymentMethod, RecurringExpenseType? type, CancellationToken cancellationToken);
 
         Task<RecurringExpense?> FindAsync(int id, CancellationToken cancellationToken);
 

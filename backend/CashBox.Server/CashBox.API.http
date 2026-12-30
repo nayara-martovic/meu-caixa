@@ -157,3 +157,47 @@ Content-Type: application/json
 DELETE {{CashBox.API_HostAddress}}/api/credit-cards/1
 
 ###
+
+GET {{CashBox.API_HostAddress}}/api/credit-cards/1/transactions
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/credit-cards/1/transactions/1
+Accept: application/json
+
+###
+
+POST {{CashBox.API_HostAddress}}/api/credit-cards/1/transactions
+Content-Type: application/json
+
+{
+  "categoryId": "moradia",
+  "description": "Cadeira",
+  "date": "2026-12-28",
+  "originalAmount": 350.00,
+  "discount": 20.50,
+  "statementMonth": "2027-01",
+  "notes": null
+}
+
+###
+
+PUT {{CashBox.API_HostAddress}}/api/credit-cards/1/transactions/1
+Content-Type: application/json
+
+{
+  "categoryId": "moradia",
+  "description": "Cadeira",
+  "date": "2026-12-28",
+  "originalAmount": 350.00,
+  "discount": 35.00,
+  "statementMonth": "2027-01",
+  "notes": "Desconto do cupom"
+}
+
+###
+
+DELETE {{CashBox.API_HostAddress}}/api/credit-cards/1/transactions/1
+
+###

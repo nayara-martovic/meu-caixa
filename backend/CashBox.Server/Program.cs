@@ -17,11 +17,13 @@ builder.Services.AddDbContext<CashBoxDbContext>(options =>
 builder.Services.AddScoped<IBankRepository, BankRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICreditCardRepository, CreditCardRepository>();
+builder.Services.AddScoped<ICreditCardTransactionRepository, CreditCardTransactionRepository>();
 builder.Services.AddScoped<IRecurringExpenseRepository, RecurringExpenseRepository>();
 
 builder.Services.AddScoped<IBankService, BankService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICreditCardService, CreditCardService>();
+builder.Services.AddScoped<ICreditCardTransactionService, CreditCardTransactionService>();
 builder.Services.AddScoped<IRecurringExpenseService, RecurringExpenseService>();
 
 builder.Services.AddControllers()

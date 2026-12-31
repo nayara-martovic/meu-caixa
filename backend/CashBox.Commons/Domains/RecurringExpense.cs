@@ -8,6 +8,9 @@ namespace CashBox.Commons.Domains
 
         public string Description { get; set; } = string.Empty;
 
+        /// <summary>Descrição em minúsculas e sem acentos, para buscar no banco sem carregar a lista.</summary>
+        public string NormalizedDescription { get; set; } = string.Empty;
+
         public RecurringExpenseType Type { get; set; }
 
         public bool IsVariableAmount { get; set; }

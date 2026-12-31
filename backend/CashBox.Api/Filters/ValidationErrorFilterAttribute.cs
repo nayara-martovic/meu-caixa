@@ -42,11 +42,10 @@ namespace CashBox.Api.Filters
                         continue;
                     }
 
-                    var parts = error.ErrorMessage.Split('|', 2);
-
-                    if (parts.Length == 2)
+                    // Sem o "|", é uma mensagem automática do ASP.NET, em inglês.
+                    if (error.ErrorMessage.Contains('|'))
                     {
-                        errors.Add(new FieldErrorResponse(ToJsonName(key), parts[1], parts[0]));
+                        errors.Add(CreateFieldError(key, error.ErrorMessage));
                     }
                 }
             }
@@ -56,9 +55,23 @@ namespace CashBox.Api.Filters
                 : new ErrorResponse("O corpo da requisição é inválido.", "INVALID_REQUEST_BODY"));
         }
 
+        /// <summary>Separa o "CODE|Mensagem" de uma validação. Sem o código, usa INVALID_VALUE.</summary>
+        public static FieldErrorResponse CreateFieldError(string field, string errorMessage)
+        {
+            var parts = errorMessage.Split('|', 2);
+
+            return parts.Length == 2
+                ? new FieldErrorResponse(ToJsonName(field), parts[1], parts[0])
+                : new FieldErrorResponse(ToJsonName(field), errorMessage, "INVALID_VALUE");
+        }
+
         /// <summary>Monta a mesma resposta para um erro de campo lançado pela service.</summary>
         public static ErrorResponse CreateResponse(FieldException exception) =>
             CreateResponse([new FieldErrorResponse(ToJsonName(exception.Field), exception.Message, exception.Code)]);
+
+        /// <summary>Monta a mesma resposta para os erros do request encontrados na service.</summary>
+        public static ErrorResponse CreateResponse(InvalidRequestException exception) =>
+            new(exception.Message, exception.Code, exception.Errors);
 
         private static ErrorResponse CreateResponse(IReadOnlyList<FieldErrorResponse> errors) =>
             new("Existem campos inválidos.", "VALIDATION_ERROR", errors);

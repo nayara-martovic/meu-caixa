@@ -1,4 +1,5 @@
 using System.Text;
+using CashBox.Api.Helpers;
 using CashBox.Commons.Contracts;
 using CashBox.Commons.Domains;
 using CashBox.Commons.Exceptions;
@@ -20,6 +21,8 @@ namespace CashBox.Api.Services
 
         public async Task<Category> CreateAsync(CategoryRequest request, CancellationToken cancellationToken)
         {
+            RequestValidator.Validate(request);
+
             await ValidateNameAsync(request.Name!, null, cancellationToken);
 
             var entity = new Category { Id = GenerateId(request.Name!) };
@@ -33,6 +36,8 @@ namespace CashBox.Api.Services
         public async Task<Category> UpdateAsync(
             string id, CategoryRequest request, CancellationToken cancellationToken)
         {
+            RequestValidator.Validate(request);
+
             var entity = await GetAsync(id, cancellationToken);
 
             await ValidateNameAsync(request.Name!, id, cancellationToken);
@@ -72,13 +77,21 @@ namespace CashBox.Api.Services
                     "O nome precisa ter pelo menos uma letra ou número.", nameof(CategoryRequest.Name));
             }
 
+            var sameName = await repository.FindByNameAsync(name.Trim(), cancellationToken);
+
+            if (sameName is not null && sameName.Id != currentId)
+            {
+                throw new AlreadyExistsException(
+                    $"Já existe uma categoria com o nome \"{sameName.Name}\".");
+            }
+
+            // Os nomes podem ser diferentes e gerar o mesmo Id, como "Saúde" e "saude".
             var otherCategory = await repository.FindAsync(generatedId, cancellationToken);
 
             if (otherCategory is not null && otherCategory.Id != currentId)
             {
                 throw new AlreadyExistsException(
-                    $"O identificador \"{generatedId}\" já é usado pela categoria \"{otherCategory.Name}\".",
-                    nameof(CategoryRequest.Name));
+                    $"O identificador \"{generatedId}\" já é usado pela categoria \"{otherCategory.Name}\".");
             }
         }
 

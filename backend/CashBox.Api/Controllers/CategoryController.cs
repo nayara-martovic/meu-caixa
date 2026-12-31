@@ -1,6 +1,5 @@
 using CashBox.Api.Filters;
 using CashBox.Commons.Contracts;
-using CashBox.Commons.Exceptions;
 using CashBox.Commons.Interfaces.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +9,7 @@ namespace CashBox.Api.Controllers
     [ApiController]
     [ValidationErrorFilter]
     [Route("api/categories")]
-    public class CategoriesController(ICategoryService service) : ControllerBase
+    public class CategoryController(ICategoryService service) : ControllerBase
     {
         [HttpGet]
         public async Task<IEnumerable<CategoryResponse>> List(CancellationToken cancellationToken)
@@ -25,58 +24,35 @@ namespace CashBox.Api.Controllers
         [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<CategoryResponse>> Get(string id, CancellationToken cancellationToken)
         {
-            try
-            {
-                var entity = await service.GetAsync(id, cancellationToken);
+            var entity = await service.GetAsync(id, cancellationToken);
 
-                return CategoryResponse.FromEntity(entity);
-            }
-            catch (NotFoundException exception)
-            {
-                return NotFound(new ErrorResponse(exception.Message, exception.Code));
-            }
+            return CategoryResponse.FromEntity(entity);
         }
 
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
         public async Task<ActionResult<CategoryResponse>> Create(
             CategoryRequest request, CancellationToken cancellationToken)
         {
-            try
-            {
-                var entity = await service.CreateAsync(request, cancellationToken);
+            var entity = await service.CreateAsync(request, cancellationToken);
 
-                return CreatedAtAction(nameof(Get), new { id = entity.Id }, CategoryResponse.FromEntity(entity));
-            }
-            catch (FieldException exception)
-            {
-                return BadRequest(ValidationErrorFilterAttribute.CreateResponse(exception));
-            }
+            return CreatedAtAction(nameof(Get), new { id = entity.Id }, CategoryResponse.FromEntity(entity));
         }
 
         /// <summary>Altera o nome e a observação. O Id continua o mesmo.</summary>
         [HttpPut("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
         [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<CategoryResponse>> Update(
             string id, CategoryRequest request, CancellationToken cancellationToken)
         {
-            try
-            {
-                var entity = await service.UpdateAsync(id, request, cancellationToken);
+            var entity = await service.UpdateAsync(id, request, cancellationToken);
 
-                return CategoryResponse.FromEntity(entity);
-            }
-            catch (NotFoundException exception)
-            {
-                return NotFound(new ErrorResponse(exception.Message, exception.Code));
-            }
-            catch (FieldException exception)
-            {
-                return BadRequest(ValidationErrorFilterAttribute.CreateResponse(exception));
-            }
+            return CategoryResponse.FromEntity(entity);
         }
 
         [HttpDelete("{id}")]
@@ -85,24 +61,9 @@ namespace CashBox.Api.Controllers
         [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
         {
-            try
-            {
-                await service.DeleteAsync(id, cancellationToken);
+            await service.DeleteAsync(id, cancellationToken);
 
-                return NoContent();
-            }
-            catch (NotFoundException exception)
-            {
-                return NotFound(new ErrorResponse(exception.Message, exception.Code));
-            }
-            catch (CannotBeDeletedException exception)
-            {
-                return Conflict(new ErrorResponse(exception.Message, exception.Code));
-            }
-            catch (InUseException exception)
-            {
-                return Conflict(new ErrorResponse(exception.Message, exception.Code));
-            }
+            return NoContent();
         }
     }
 }

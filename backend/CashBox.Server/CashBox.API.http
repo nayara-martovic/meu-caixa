@@ -5,7 +5,199 @@ Accept: application/json
 
 ###
 
-GET {{CashBox.API_HostAddress}}/weatherforecast/
+GET {{CashBox.API_HostAddress}}/api/recurring-expenses
 Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/recurring-expenses/1
+Accept: application/json
+
+###
+
+POST {{CashBox.API_HostAddress}}/api/recurring-expenses
+Content-Type: application/json
+
+{
+  "description": "Internet",
+  "type": "Monthly",
+  "startDate": "2026-12-10",
+  "billingDay": 10,
+  "paymentMethod": "BankTransfer",
+  "amount": 99.90,
+  "categoryId": "cartao-fatura"
+}
+
+###
+
+PUT {{CashBox.API_HostAddress}}/api/recurring-expenses/1
+Content-Type: application/json
+
+{
+  "description": "Internet",
+  "type": "Monthly",
+  "startDate": "2026-12-10",
+  "billingDay": 15,
+  "paymentMethod": "BankTransfer",
+  "amount": 109.90,
+  "categoryId": "cartao-fatura",
+  "isActive": true
+}
+
+###
+
+DELETE {{CashBox.API_HostAddress}}/api/recurring-expenses/1
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/categories
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/categories/moradia
+Accept: application/json
+
+###
+
+POST {{CashBox.API_HostAddress}}/api/categories
+Content-Type: application/json
+
+{
+  "name": "Moradia",
+  "notes": "Aluguel, luz e internet"
+}
+
+###
+
+PUT {{CashBox.API_HostAddress}}/api/categories/moradia
+Content-Type: application/json
+
+{
+  "name": "Casa",
+  "notes": "Aluguel, luz e internet"
+}
+
+###
+
+DELETE {{CashBox.API_HostAddress}}/api/categories/moradia
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/banks
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/banks/1
+Accept: application/json
+
+###
+
+POST {{CashBox.API_HostAddress}}/api/banks
+Content-Type: application/json
+
+{
+  "name": "Nubank"
+}
+
+###
+
+PUT {{CashBox.API_HostAddress}}/api/banks/1
+Content-Type: application/json
+
+{
+  "name": "Nubank",
+  "isActive": false
+}
+
+###
+
+DELETE {{CashBox.API_HostAddress}}/api/banks/1
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/credit-cards
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/credit-cards/1
+Accept: application/json
+
+###
+
+POST {{CashBox.API_HostAddress}}/api/credit-cards
+Content-Type: application/json
+
+{
+  "name": "Nubank",
+  "creditLimit": 5000.00,
+  "monthlySpendingGoal": 1500.00,
+  "closingDay": 3,
+  "dueDay": 10
+}
+
+###
+
+PUT {{CashBox.API_HostAddress}}/api/credit-cards/1
+Content-Type: application/json
+
+{
+  "name": "Nubank",
+  "creditLimit": 6500.50,
+  "monthlySpendingGoal": 2000.00,
+  "closingDay": 3,
+  "dueDay": 10,
+  "isActive": true
+}
+
+###
+
+DELETE {{CashBox.API_HostAddress}}/api/credit-cards/1
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/credit-cards/1/transactions
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/credit-cards/1/transactions/1
+Accept: application/json
+
+###
+
+POST {{CashBox.API_HostAddress}}/api/credit-cards/1/transactions
+Content-Type: application/json
+
+{
+  "categoryId": "moradia",
+  "description": "Cadeira",
+  "date": "2026-12-28",
+  "originalAmount": 350.00,
+  "discount": 20.50,
+  "statementMonth": "2027-01",
+  "notes": null
+}
+
+###
+
+PUT {{CashBox.API_HostAddress}}/api/credit-cards/1/transactions/1
+Content-Type: application/json
+
+{
+  "categoryId": "moradia",
+  "description": "Cadeira",
+  "date": "2026-12-28",
+  "originalAmount": 350.00,
+  "discount": 35.00,
+  "statementMonth": "2027-01",
+  "notes": "Desconto do cupom"
+}
+
+###
+
+DELETE {{CashBox.API_HostAddress}}/api/credit-cards/1/transactions/1
 
 ###

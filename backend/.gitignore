@@ -94,3 +94,6 @@ Thumbs.db
 *~
 ~$*
 *.tmp
+
+# Scripts locais
+*.bat

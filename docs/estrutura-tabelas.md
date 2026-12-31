@@ -15,14 +15,14 @@
 | Data com hora | `TEXT`, em UTC (`DateTime` no C#) |
 | Mês da fatura | `TEXT` no formato `AAAA-MM` (`string` no C#), que ordena corretamente. É o mês em que a fatura **vence** |
 | Verdadeiro/falso | `INTEGER` 0 ou 1 (`bool` no C#) |
-| Enums | `TEXT` com o nome do valor, para o banco ficar legível. O padrão do EF é gravar número, então será preciso configurar a conversão. `PaymentMethod` precisa de uma conversão própria, porque o valor salvo é em português. Neste documento, as opções aparecem com o nome do código |
+| Enums | `TEXT` em português, sem acentos nem espaços, para o banco ficar legível. O padrão do EF é gravar número, então é preciso configurar a conversão em cada enum. Neste documento, as opções aparecem com o nome do código |
 
 **PK** = chave primária. **FK** = chave estrangeira (vínculo com outra tabela).
 Os tamanhos de texto são validados pela aplicação, porque o SQLite não os impõe.
 
 ## Nomes em inglês e português
 
-Tabelas, campos e opções ficam em inglês, no código e no banco. Exceções: os valores de `PaymentMethod` são salvos no banco em português, e os tipos de `Investment` ficam em português no código e no banco. As telas, os dados digitados e esta documentação ficam em português.
+Tabelas e campos ficam em inglês, no código e no banco. As opções dos enums ficam em inglês no código e são salvas em português no banco. Exceção: os tipos de `Investment` ficam em português também no código. As telas, os dados digitados e esta documentação ficam em português.
 
 | Tabela | Em português |
 |---|---|
@@ -38,9 +38,9 @@ Tabelas, campos e opções ficam em inglês, no código e no banco. Exceções: 
 
 | Lista | No código | Salvo no banco | Em português |
 |---|---|---|---|
-| RecurringExpense.Type | Monthly | Monthly | Mensal |
-| RecurringExpense.Type | Yearly | Yearly | Anual |
-| RecurringExpense.Type | Installment | Installment | Parcelada |
+| RecurringExpense.Type | Monthly | Mensal | Mensal |
+| RecurringExpense.Type | Yearly | Anual | Anual |
+| RecurringExpense.Type | Installment | Parcelada | Parcelada |
 | PaymentMethod | Credit | Credito | Crédito |
 | PaymentMethod | Debit | Debito | Débito |
 | PaymentMethod | BankTransfer | ContaPix | Conta/PIX |
@@ -50,8 +50,8 @@ Tabelas, campos e opções ficam em inglês, no código e no banco. Exceções: 
 | Investment.Type | Tesouro | Tesouro | Tesouro |
 | Investment.Type | Acao | Acao | Ação |
 | Investment.Type | FII | FII | Fundo imobiliário |
-| InvestmentTransaction.Type | Deposit | Deposit | Aporte |
-| InvestmentTransaction.Type | Withdrawal | Withdrawal | Resgate |
+| InvestmentTransaction.Type | Deposit | Aporte | Aporte |
+| InvestmentTransaction.Type | Withdrawal | Resgate | Resgate |
 
 ## Diagrama
 
@@ -80,7 +80,7 @@ Classifica apenas gastos: saídas e gastos do cartão. Entradas não têm catego
 | Campo | Em português | SQLite | C# | Obrigatório | Chave | Observação |
 |---|---|---|---|---|---|---|
 | Id | Identificador | TEXT | string | Sim | PK | Até 15 caracteres. Gerado a partir do `Name`, não é digitado |
-| Name | Nome | TEXT | string | Sim | | Até 15 caracteres, para o `Id` sempre caber. Único |
+| Name | Nome | TEXT | string | Sim | | Até 15 caracteres, para o `Id` sempre caber. Único, sem diferenciar maiúsculas de minúsculas |
 | Notes | Observação | TEXT | string? | Não | | Até 500 caracteres. Informação extra |
 
 **Como o `Id` é gerado:** o `Name` sem acentos, em minúsculas, com os espaços trocados por traço (`-`) e sem outros símbolos. Exemplos: "Alimentação" vira `alimentacao` e "Cartão Fatura" vira `cartao-fatura`.
@@ -94,7 +94,7 @@ Serve só para anotar de qual banco o dinheiro saiu (ou em qual entrou). O app n
 | Campo | Em português | SQLite | C# | Obrigatório | Chave | Observação |
 |---|---|---|---|---|---|---|
 | Id | Identificador | INTEGER | int | Sim | PK | |
-| Name | Nome | TEXT | string | Sim | | Até 60 caracteres. Único |
+| Name | Nome | TEXT | string | Sim | | Até 60 caracteres. Único, sem diferenciar maiúsculas de minúsculas |
 | IsActive | Ativo | INTEGER | bool | Sim | | Padrão: 1 |
 
 ### RecurringExpense (Despesa)
@@ -104,7 +104,8 @@ Cadastro de contas que se repetem ou são parceladas. Cada cobrança dela vira u
 | Campo | Em português | SQLite | C# | Obrigatório | Chave | Observação |
 |---|---|---|---|---|---|---|
 | Id | Identificador | INTEGER | int | Sim | PK | |
-| Description | Descrição | TEXT | string | Sim | | Até 120 caracteres |
+| Description | Descrição | TEXT | string | Sim | | Até 120 caracteres. Único |
+| NormalizedDescription | Descrição normalizada | TEXT | string | Sim | | Até 120 caracteres. Gerado pela aplicação: a `Description` em minúsculas e sem acentos |
 | Type | Tipo | TEXT | enum | Sim | | `Monthly`, `Yearly` ou `Installment` |
 | IsVariableAmount | Valor variável | INTEGER | bool | Sim | | Padrão: 0. Se 1, o valor é uma estimativa e é corrigido em cada cobrança |
 | StartDate | Data de início | TEXT | DateOnly | Sim | | Na anual, também define o mês da cobrança |
@@ -253,6 +254,7 @@ No EF, vínculos obrigatórios excluem em cascata por padrão. Os que bloqueiam 
 - **Despesas sem tabela de parcelas (27/12/2026):** `RecurringExpense` é o cadastro, e as parcelas são linhas de `Expense` ou `CreditCardTransaction`.
 - **Nomes em inglês (27/12/2026):** código e banco em inglês, para não precisar mapear cada nome no EF. As decisões acima foram tomadas com os nomes em português.
 - **Formas de pagamento em português no banco (27/12/2026):** `PaymentMethod` usa nomes em inglês no código e salva em português, sem acentos nem espaços.
+- **Enums em português no banco (30/12/2026):** todo enum salvo no banco usa texto em português, como `PaymentMethod`. `RecurringExpense.Type` salva `Mensal`, `Anual` e `Parcelada`, e `InvestmentTransaction.Type` salva `Aporte` e `Resgate`.
 - **Tipos de investimento em português (27/12/2026):** as opções de `Investment.Type` ficam em português no código e no banco, sem acentos.
 - **snake_case no banco (27/12/2026):** tabelas, colunas, chaves e índices usam snake_case, para facilitar o uso do banco em outros lugares. No código, continua PascalCase. O pacote `EFCore.NamingConventions` converte as colunas, chaves e índices, e o nome da tabela fica na classe de configuração. Os valores salvos dos enums não mudam.
 

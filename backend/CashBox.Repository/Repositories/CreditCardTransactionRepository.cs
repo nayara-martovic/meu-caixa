@@ -21,14 +21,6 @@ namespace CashBox.Repository.Repositories
             context.CreditCardTransactions.FirstOrDefaultAsync(
                 x => x.Id == id && x.CreditCardId == creditCardId, cancellationToken);
 
-        public Task<CreditCardTransaction?> FindByOccurrenceAsync(
-            int recurringExpenseId, int occurrenceNumber, CancellationToken cancellationToken) =>
-            context.CreditCardTransactions
-                .AsNoTracking()
-                .FirstOrDefaultAsync(
-                    x => x.RecurringExpenseId == recurringExpenseId && x.OccurrenceNumber == occurrenceNumber,
-                    cancellationToken);
-
         public async Task AddAsync(CreditCardTransaction entity, CancellationToken cancellationToken)
         {
             context.CreditCardTransactions.Add(entity);

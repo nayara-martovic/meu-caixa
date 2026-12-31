@@ -31,6 +31,16 @@ namespace CashBox.Repository.Repositories
             await context.Expenses.AnyAsync(x => x.RecurringExpenseId == id, cancellationToken)
             || await context.CreditCardTransactions.AnyAsync(x => x.RecurringExpenseId == id, cancellationToken);
 
+        public Task<bool> HasChargeAsync(
+            int recurringExpenseId, int occurrenceNumber, CancellationToken cancellationToken) =>
+            context.CreditCardTransactions
+                .Where(x => x.RecurringExpenseId == recurringExpenseId && x.OccurrenceNumber == occurrenceNumber)
+                .Select(x => x.Id)
+                .Concat(context.Expenses
+                    .Where(x => x.RecurringExpenseId == recurringExpenseId && x.OccurrenceNumber == occurrenceNumber)
+                    .Select(x => x.Id))
+                .AnyAsync(cancellationToken);
+
         public async Task AddAsync(RecurringExpense entity, CancellationToken cancellationToken)
         {
             context.RecurringExpenses.Add(entity);

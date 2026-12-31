@@ -12,6 +12,7 @@ namespace CashBox.Commons.Contracts
         public string? Description { get; set; }
 
         [Required(ErrorMessage = "REQUIRED|Informe o tipo da despesa.")]
+        [EnumDataType(typeof(RecurringExpenseType), ErrorMessage = "INVALID_VALUE|Tipo da despesa inválido.")]
         public RecurringExpenseType? Type { get; set; }
 
         public bool IsVariableAmount { get; set; }
@@ -26,6 +27,7 @@ namespace CashBox.Commons.Contracts
         public int? BillingDay { get; set; }
 
         [Required(ErrorMessage = "REQUIRED|Informe a forma de pagamento.")]
+        [EnumDataType(typeof(PaymentMethod), ErrorMessage = "INVALID_VALUE|Forma de pagamento inválida.")]
         public PaymentMethod? PaymentMethod { get; set; }
 
         [Range(1, int.MaxValue, ErrorMessage = "OUT_OF_RANGE|A quantidade de parcelas deve ser 1 ou mais.")]

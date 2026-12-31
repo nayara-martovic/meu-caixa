@@ -18,7 +18,11 @@ Outros comandos: `npm run build` gera a versão de produção, e `npm test` roda
 ## Pastas
 
 - `src/app/core`: o que é usado uma vez no app, como o tratamento de erros da API.
-- `src/app/shared`: o que é reaproveitado em várias telas.
-- `src/app/features`: uma pasta por funcionalidade, com as páginas e as chamadas da API dela.
+- `src/app/shared`: o que é usado por mais de uma feature.
+- `src/app/shared/apis`: os arquivos que chamam a API, compartilhados entre as páginas.
+- `src/app/shared/models`: as interfaces de domínio.
+- `src/app/features`: uma pasta por funcionalidade, com as páginas e o que só ela usa.
+
+As regras completas estão no `CLAUDE.md`.
 
 Para incluir uma página: crie a pasta em `features`, adicione a rota em `app.routes.ts` e o item na lista de `features/home/home.ts`.

@@ -1,11 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-
-export interface Category {
-  id: string;
-  name: string;
-  notes: string | null;
-}
+import { Category } from '@shared/models/category';
 
 @Injectable({ providedIn: 'root' })
 export class CategoryApi {

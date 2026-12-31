@@ -7,9 +7,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
-import { getApiErrorMessage } from '../../../core/api-error';
-import { CategoryApi } from '../../../shared/category/category-api';
-import { CreditCardApi, CreditCardTransaction } from '../credit-card-api';
+import { getApiErrorMessage } from '@core/api-error';
+import { CategoryApi } from '@shared/apis/category-api';
+import { CreditCardApi } from '@shared/apis/credit-card-api';
+import { CreditCardTransaction } from '@shared/models/credit-card';
 
 interface TransactionRow extends CreditCardTransaction {
   categoryName: string;

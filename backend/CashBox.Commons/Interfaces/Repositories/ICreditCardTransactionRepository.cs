@@ -11,10 +11,6 @@ namespace CashBox.Commons.Interfaces.Repositories
         /// <summary>Busca um gasto do cartão. Se o gasto for de outro cartão, não encontra.</summary>
         Task<CreditCardTransaction?> FindAsync(int creditCardId, int id, CancellationToken cancellationToken);
 
-        /// <summary>Busca o gasto de uma cobrança da despesa.</summary>
-        Task<CreditCardTransaction?> FindByOccurrenceAsync(
-            int recurringExpenseId, int occurrenceNumber, CancellationToken cancellationToken);
-
         /// <exception cref="UniqueKeyException">O banco de dados recusou por violação de chave única.</exception>
         /// <exception cref="ForeignKeyException">O banco de dados recusou por violação de chave estrangeira.</exception>
         Task AddAsync(CreditCardTransaction entity, CancellationToken cancellationToken);

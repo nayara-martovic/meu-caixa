@@ -88,7 +88,7 @@ namespace CashBox.Api.Services
         }
 
         /// <summary>
-        /// Lança uma exceção se a despesa não puder ser usada ou se a cobrança já tiver outro gasto.
+        /// Lança uma exceção se a despesa não puder ser usada ou se a cobrança já tiver sido lançada.
         /// Sem current, é um gasto novo.
         /// </summary>
         private async Task ValidateRecurringExpenseAsync(
@@ -113,13 +113,15 @@ namespace CashBox.Api.Services
                         "A despesa precisa ter o crédito como forma de pagamento.", nameof(request.RecurringExpenseId));
                 }
             }
-
-            var sameOccurrence = await repository.FindByOccurrenceAsync(
-                recurringExpenseId, occurrenceNumber, cancellationToken);
-
-            if (sameOccurrence is not null && sameOccurrence.Id != current?.Id)
+            else if (occurrenceNumber == current.OccurrenceNumber)
             {
-                throw new AlreadyExistsException($"A cobrança {occurrenceNumber} dessa despesa já tem um gasto.");
+                return;
+            }
+
+            // Confere as duas tabelas, para não contar o gasto duas vezes.
+            if (await recurringExpenseRepository.HasChargeAsync(recurringExpenseId, occurrenceNumber, cancellationToken))
+            {
+                throw new AlreadyExistsException($"A cobrança {occurrenceNumber} dessa despesa já foi lançada.");
             }
         }
 

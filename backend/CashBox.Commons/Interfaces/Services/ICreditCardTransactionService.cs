@@ -17,7 +17,7 @@ namespace CashBox.Commons.Interfaces.Services
         /// <exception cref="NotFoundException">O cartão não existe.</exception>
         /// <exception cref="ReferenceNotFoundException">A categoria ou a despesa informada não existe.</exception>
         /// <exception cref="InvalidValueException">A despesa informada não é paga com crédito.</exception>
-        /// <exception cref="AlreadyExistsException">A cobrança da despesa já tem um gasto.</exception>
+        /// <exception cref="AlreadyExistsException">A cobrança da despesa já foi lançada.</exception>
         /// <exception cref="UniqueKeyException">Outra gravação usou a mesma cobrança ao mesmo tempo.</exception>
         /// <exception cref="ForeignKeyException">O cartão, a categoria ou a despesa foi excluída ao mesmo tempo.</exception>
         Task<CreditCardTransaction> CreateAsync(
@@ -27,7 +27,7 @@ namespace CashBox.Commons.Interfaces.Services
         /// <exception cref="NotFoundException">O gasto não existe ou é de outro cartão.</exception>
         /// <exception cref="ReferenceNotFoundException">A categoria ou a despesa informada não existe.</exception>
         /// <exception cref="InvalidValueException">A nova despesa informada não é paga com crédito.</exception>
-        /// <exception cref="AlreadyExistsException">A cobrança da despesa já tem outro gasto.</exception>
+        /// <exception cref="AlreadyExistsException">A nova cobrança da despesa já foi lançada.</exception>
         /// <exception cref="UniqueKeyException">Outra gravação usou a mesma cobrança ao mesmo tempo.</exception>
         /// <exception cref="ForeignKeyException">O cartão, a categoria ou a despesa foi excluída ao mesmo tempo.</exception>
         Task<CreditCardTransaction> UpdateAsync(

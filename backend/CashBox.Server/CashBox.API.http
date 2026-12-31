@@ -10,6 +10,21 @@ Accept: application/json
 
 ###
 
+GET {{CashBox.API_HostAddress}}/api/recurring-expenses?paymentMethod=Credit
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/recurring-expenses?type=Monthly
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/recurring-expenses?paymentMethod=Credit&type=Installment
+Accept: application/json
+
+###
+
 GET {{CashBox.API_HostAddress}}/api/recurring-expenses/1
 Accept: application/json
 
@@ -199,5 +214,70 @@ Content-Type: application/json
 ###
 
 DELETE {{CashBox.API_HostAddress}}/api/credit-cards/1/transactions/1
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/expenses
+Accept: application/json
+
+###
+
+GET {{CashBox.API_HostAddress}}/api/expenses/1
+Accept: application/json
+
+###
+
+POST {{CashBox.API_HostAddress}}/api/expenses
+Content-Type: application/json
+
+{
+  "description": "Mercado",
+  "originalAmount": 250.00,
+  "discount": 10.50,
+  "date": "2026-12-28",
+  "isPaid": true,
+  "paymentMethod": "Debit",
+  "categoryId": "moradia",
+  "bankId": 1,
+  "notes": null
+}
+
+###
+
+POST {{CashBox.API_HostAddress}}/api/expenses
+Content-Type: application/json
+
+{
+  "description": "Fatura do Nubank",
+  "originalAmount": 1500.00,
+  "date": "2027-01-10",
+  "isPaid": false,
+  "paymentMethod": "BankTransfer",
+  "categoryId": "cartao-fatura",
+  "bankId": 1,
+  "creditCardId": 1,
+  "statementMonth": "2027-01"
+}
+
+###
+
+PUT {{CashBox.API_HostAddress}}/api/expenses/1
+Content-Type: application/json
+
+{
+  "description": "Mercado",
+  "originalAmount": 250.00,
+  "discount": 25.00,
+  "date": "2026-12-28",
+  "isPaid": true,
+  "paymentMethod": "Debit",
+  "categoryId": "moradia",
+  "bankId": 1,
+  "notes": "Desconto do aplicativo"
+}
+
+###
+
+DELETE {{CashBox.API_HostAddress}}/api/expenses/1
 
 ###

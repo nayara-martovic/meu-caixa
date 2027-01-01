@@ -1,6 +1,4 @@
-export type RecurringExpenseType = 'Monthly' | 'Yearly' | 'Installment';
-
-export type PaymentMethod = 'Credit' | 'Debit' | 'BankTransfer' | 'AutoDebit' | 'Cash';
+import { PaymentMethod, RecurringExpenseType } from '@shared/enums/recurring-expense';
 
 export interface RecurringExpense {
   id: number;

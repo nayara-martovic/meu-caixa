@@ -5,6 +5,7 @@ import localePt from '@angular/common/locales/pt';
 import { DEFAULT_CURRENCY_CODE, LOCALE_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { settle, text, texts } from '@shared/testing/test-utils';
 import { CreditCardTransactions } from './credit-card-transactions';
 
 registerLocaleData(localePt);
@@ -51,38 +52,19 @@ describe('CreditCardTransactions', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  /** Espera os resources processarem a resposta e a tela atualizar. */
-  async function settle(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
-    fixture.detectChanges();
-  }
-
-  function text(): string {
-    return (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
-  }
-
   function footer(): string {
-    const cells = [...(fixture.nativeElement as HTMLElement).querySelectorAll('tfoot td')];
-
-    return cells
-      .map((cell) => cell.textContent!.replace(/\s+/g, ' ').trim())
-      .join(' ')
-      .trim();
+    return texts(fixture, 'tfoot td').join(' ').trim();
   }
 
   it('deve mostrar as transações do primeiro cartão ativo', async () => {
     fixture.detectChanges();
     http.expectOne('/api/credit-cards').flush(CARDS);
     http.expectOne('/api/categories').flush(CATEGORIES);
-    await settle();
+    await settle(fixture);
     http.expectOne('/api/credit-cards/2/transactions').flush(TRANSACTIONS);
-    await settle();
+    await settle(fixture);
 
-    const cells = [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody td')].map(
-      (cell) => cell.textContent!.replace(/\s+/g, ' ').trim(),
-    );
-
-    expect(cells).toEqual([
+    expect(texts(fixture, 'tbody td')).toEqual([
       '02/12/2026',
       'Farmácia',
       'Saúde',
@@ -100,9 +82,9 @@ describe('CreditCardTransactions', () => {
     http.expectOne('/api/credit-cards').flush(CARDS);
     http.expectOne('/api/categories').flush(CATEGORIES);
     http.expectOne('/api/credit-cards/1/transactions').flush([]);
-    await settle();
+    await settle(fixture);
 
-    expect(text()).toContain('Nenhuma transação neste cartão.');
+    expect(text(fixture)).toContain('Nenhuma transação neste cartão.');
   });
 
   it('deve filtrar pelo mês da fatura da URL', async () => {
@@ -121,17 +103,17 @@ describe('CreditCardTransactions', () => {
         finalAmount: 0.1,
       },
     ]);
-    await settle();
+    await settle(fixture);
 
-    expect(text()).toContain('Dentista');
-    expect(text()).not.toContain('Farmácia');
+    expect(text(fixture)).toContain('Dentista');
+    expect(text(fixture)).not.toContain('Farmácia');
     expect(footer()).toBe('Total: 1 item R$ 0,10');
 
     fixture.componentRef.setInput('statementMonth', undefined);
-    await settle();
+    await settle(fixture);
 
-    expect(text()).toContain('Dentista');
-    expect(text()).toContain('Farmácia');
+    expect(text(fixture)).toContain('Dentista');
+    expect(text(fixture)).toContain('Farmácia');
     expect(footer()).toBe('Total: 2 itens R$ 1.200,60');
   });
 
@@ -142,9 +124,9 @@ describe('CreditCardTransactions', () => {
     http.expectOne('/api/credit-cards').flush(CARDS);
     http.expectOne('/api/categories').flush(CATEGORIES);
     http.expectOne('/api/credit-cards/2/transactions').flush(TRANSACTIONS);
-    await settle();
+    await settle(fixture);
 
-    expect(text()).toContain('Farmácia');
+    expect(text(fixture)).toContain('Farmácia');
   });
 
   it('deve abrir o cadastro com a fatura selecionada', async () => {
@@ -154,11 +136,11 @@ describe('CreditCardTransactions', () => {
     http.expectOne('/api/credit-cards').flush(CARDS);
     http.expectOne('/api/categories').flush(CATEGORIES);
     http.expectOne('/api/credit-cards/2/transactions').flush(TRANSACTIONS);
-    await settle();
+    await settle(fixture);
 
     const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')];
     buttons.find((button) => button.textContent?.includes('Nova transação'))!.click();
-    await settle();
+    await settle(fixture);
 
     const month = document.querySelector<HTMLInputElement>('[formControlName="statementMonth"]');
 
@@ -171,13 +153,13 @@ describe('CreditCardTransactions', () => {
     http.expectOne('/api/credit-cards').flush(CARDS);
     http.expectOne('/api/categories').flush(CATEGORIES);
     http.expectOne('/api/credit-cards/2/transactions').flush(TRANSACTIONS);
-    await settle();
+    await settle(fixture);
 
     const element = fixture.nativeElement as HTMLElement;
     element.querySelector<HTMLElement>('[aria-label="Editar Farmácia"]')!.click();
-    await settle();
+    await settle(fixture);
     http.expectOne('/api/recurring-expenses').flush([]);
-    await settle();
+    await settle(fixture);
     document.querySelector<HTMLElement>('mat-dialog-container button[type="submit"]')!.click();
     http.expectOne('/api/credit-cards/2/transactions/10').flush(TRANSACTIONS[0]);
 
@@ -187,9 +169,9 @@ describe('CreditCardTransactions', () => {
         .expectOne('/api/credit-cards/2/transactions')
         .flush([{ ...TRANSACTIONS[0], description: 'Farmácia nova' }]);
     });
-    await settle();
+    await settle(fixture);
 
-    expect(text()).toContain('Farmácia nova');
+    expect(text(fixture)).toContain('Farmácia nova');
     expect(document.body.textContent).toContain('Transação alterada na fatura 01/2027.');
   });
 
@@ -204,17 +186,17 @@ describe('CreditCardTransactions', () => {
         { message: 'Cartão não encontrado.', code: 'NOT_FOUND' },
         { status: 404, statusText: 'Not Found' },
       );
-    await settle();
+    await settle(fixture);
 
-    expect(text()).toContain('Cartão não encontrado.');
+    expect(text(fixture)).toContain('Cartão não encontrado.');
   });
 
   it('deve avisar quando a API não responde', async () => {
     fixture.detectChanges();
     http.expectOne('/api/categories').flush(CATEGORIES);
     http.expectOne('/api/credit-cards').error(new ProgressEvent('error'));
-    await settle();
+    await settle(fixture);
 
-    expect(text()).toContain('Não foi possível acessar a API.');
+    expect(text(fixture)).toContain('Não foi possível acessar a API.');
   });
 });

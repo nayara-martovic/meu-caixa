@@ -16,6 +16,10 @@ Angular 22, com Angular Material e Tailwind CSS. Código em inglês; textos das 
 - `src/app/shared`: o que é usado por mais de uma feature, em pastas por tipo.
 - `src/app/shared/apis`: todos os arquivos que chamam a API, um por recurso, como `credit-card-api.ts`. Nunca ficam em `features`, porque podem ser usados por várias páginas.
 - `src/app/shared/models`: todas as interfaces de domínio, como `CreditCard` e `Category`, mesmo as usadas em um arquivo só. Interfaces relacionadas podem ficar no mesmo arquivo: `credit-card.ts` tem `CreditCard` e `CreditCardTransaction`.
+- `src/app/shared/enums`: os enums com valores da API, como `PaymentMethod`. Enums relacionados podem ficar no mesmo arquivo, como nos models: `recurring-expense.ts` tem `RecurringExpenseType` e `PaymentMethod`.
+- `src/app/shared/helpers`: funções que servem para qualquer tela, um arquivo por assunto, como `form-validators.ts` e `iso-date.ts`.
+- `src/app/shared/services`: services que servem para qualquer tela, como a `SnackbarService`.
+- `src/app/shared/testing`: funções de apoio usadas só pelos testes.
 - `src/app/features`: uma pasta por funcionalidade, com as páginas dela.
 
 ### Onde colocar cada arquivo
@@ -26,7 +30,7 @@ Angular 22, com Angular Material e Tailwind CSS. Código em inglês; textos das 
   - Mais de uma, usadas só na feature: ficam na pasta `services` dela.
   - Usada em mais de uma feature: fica em `shared/services`.
 - A regra das services vale também para `facades`, `stores`, `helpers`, `interfaces` e `enums`.
-- Exceções, que ficam sempre em `shared`, mesmo usadas em uma feature só: os arquivos que chamam a API (`shared/apis`) e as interfaces de domínio (`shared/models`).
+- Exceções, que ficam sempre em `shared`, mesmo usadas em uma feature só: os arquivos que chamam a API (`shared/apis`), as interfaces de domínio (`shared/models`) e os enums com valores da API (`shared/enums`). Services e helpers genéricos, que não dependem da feature, também ficam em `shared` desde o começo.
 - Só crie a pasta quando houver arquivo para ela.
 
 Exemplo:
@@ -36,8 +40,11 @@ src/app/
 ├─ shared/
 │  ├─ apis/
 │  ├─ components/       usados em mais de uma feature
+│  ├─ enums/
+│  ├─ helpers/          genéricos ou usados em mais de uma feature
 │  ├─ models/
-│  └─ services/         usadas em mais de uma feature
+│  ├─ services/         genéricas ou usadas em mais de uma feature
+│  └─ testing/          usadas só nos testes
 └─ features/
    └─ credit-cards/
       ├─ components/    usados só em credit-cards
@@ -51,9 +58,35 @@ src/app/
 - Use `protected` no que só o template usa e `private` no que só a classe usa.
 - O `constructor` não precisa de `public`.
 
+## Enums
+
+- Valores fixos da API são enums com texto, e não tipos como `'Credit' | 'Debit'`: `Credit = 'Credit'`. Assim, se a API mudar um valor, só o enum muda.
+- No código e nos testes, use sempre o enum, como `PaymentMethod.Credit`, em vez do texto.
+- O HTML não usa enum nem compara com o texto dele. A comparação fica em uma função ou `computed` do componente, e o HTML usa só o resultado: `@if (isCredit(expense))`.
+
+## Formulários
+
+- Crie o formulário com `NonNullableFormBuilder`, direto no componente. Não use `any` nem uma service que monte o formulário, porque os campos perdem o tipo.
+- Os valores iniciais ficam em uma função `getInitialValues`, que serve para cadastrar e editar. No `group`, cada campo recebe o valor inicial e os validadores.
+- Os validadores ficam em `shared/helpers/form-validators.ts`, em funções que devolvem `ValidatorFn[]`: `requiredStringValidators(120)`, `amountValidators()`, `discountValidators()`, `positiveIntegerValidators()`. Veja se já existe um antes de criar outro.
+- `discountValidators` compara com o campo `originalAmount`, que precisa ter esse nome no mesmo formulário.
+- As mensagens de erro ficam em `shared/helpers/form-error.ts`:
+  - `getValidationMessage(errors)`: o texto do erro de um campo. Uma mensagem nova para qualquer formulário entra aqui. No componente fica só a exceção dele.
+  - `applyApiErrors(form, error)`: coloca cada erro da API no campo dele e retorna a mensagem que não pertence a nenhum campo, ou `null`. Mostre esse retorno no formulário.
+- Um validador próprio devolve `{ message: 'Texto do erro.' }`.
+
+## Avisos
+
+- Para mostrar um aviso rápido, como o de dados salvos, use a `SnackbarService`: `showSuccess('Transação cadastrada.')`. Não use o `MatSnackBar` direto nos componentes.
+- Erros não vão para o aviso: aparecem na própria tela ou no formulário.
+
 ## Testes
 
 - As descrições dos testes são em português: `it('deve usar o cartão da URL', ...)`. No `describe`, o nome da classe ou da função testada continua como no código.
+- Funções de apoio que servem para qualquer teste ficam em `src/app/shared/testing/test-utils.ts` e recebem o `fixture`: `settle(fixture)`, `field(fixture, 'date')`, `fill(fixture, 'date', '15/12/2026')`. Antes de criar uma função no `.spec.ts`, veja se ela já existe lá.
+- No `.spec.ts` ficam só as funções que dependem do que ele testa, como a que abre a janela com os dados do teste.
+- Não importe nada de `shared/testing` fora dos testes.
+- Todo helper tem o seu `.spec.ts`, na mesma pasta. Uma service que só repassa a chamada, como a `SnackbarService`, não precisa.
 
 ## Imports
 

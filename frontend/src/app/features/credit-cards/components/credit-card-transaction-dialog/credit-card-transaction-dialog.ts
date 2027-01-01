@@ -5,7 +5,6 @@ import {
   AbstractControl,
   NonNullableFormBuilder,
   ReactiveFormsModule,
-  ValidationErrors,
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,11 +13,19 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { getApiErrorMessage, getApiFieldErrors } from '@core/api-error';
+import { suggestStatementMonth } from '@features/credit-cards/suggest-statement-month';
 import { CreditCardApi } from '@shared/apis/credit-card-api';
 import { RecurringExpenseApi } from '@shared/apis/recurring-expense-api';
 import { MonthPicker } from '@shared/components/month-picker/month-picker';
+import { PaymentMethod } from '@shared/enums/recurring-expense';
 import { provideDatePicker } from '@shared/helpers/date-picker';
+import { applyApiErrors, getValidationMessage } from '@shared/helpers/form-error';
+import {
+  amountValidators,
+  discountValidators,
+  positiveIntegerValidators,
+  requiredStringValidators,
+} from '@shared/helpers/form-validators';
 import { parseIsoDate, parseIsoMonth, toIsoDate, toIsoMonth } from '@shared/helpers/iso-date';
 import { Category } from '@shared/models/category';
 import {
@@ -26,7 +33,6 @@ import {
   CreditCardTransaction,
   CreditCardTransactionRequest,
 } from '@shared/models/credit-card';
-import { suggestStatementMonth } from '@features/credit-cards/suggest-statement-month';
 
 export interface CreditCardTransactionDialogData {
   creditCard: CreditCard;
@@ -36,8 +42,6 @@ export interface CreditCardTransactionDialogData {
   /** Mês da fatura de uma transação nova. Sem ele, o mês é sugerido pela data da compra. */
   statementMonth?: string;
 }
-
-const MAX_AMOUNT = 999_999_999_999.99;
 
 @Component({
   selector: 'app-credit-card-transaction-dialog',
@@ -66,34 +70,23 @@ export class CreditCardTransactionDialog {
 
   protected readonly title = this.transaction ? 'Editar transação' : 'Nova transação';
 
+  private readonly initial = this.getInitialValues(this.transaction, this.initialMonth);
   protected readonly form = inject(NonNullableFormBuilder).group({
-    description: [
-      this.transaction?.description ?? '',
-      [Validators.required, notBlank, Validators.maxLength(120)],
-    ],
-    categoryId: [this.transaction?.categoryId ?? '', Validators.required],
-    date: [this.transaction ? parseIsoDate(this.transaction.date) : null, Validators.required],
-    statementMonth: [
-      this.initialMonth ? parseIsoMonth(this.initialMonth) : null,
-      Validators.required,
-    ],
-    originalAmount: [
-      this.transaction?.originalAmount ?? (null as number | null),
-      [Validators.required, Validators.min(0.01), Validators.max(MAX_AMOUNT), twoDecimals],
-    ],
-    discount: [
-      this.transaction?.discount ?? (null as number | null),
-      [Validators.min(0), twoDecimals, notAboveOriginalAmount],
-    ],
-    recurringExpenseId: [this.transaction?.recurringExpenseId ?? null],
+    description: [this.initial.description, requiredStringValidators(120)],
+    categoryId: [this.initial.categoryId, Validators.required],
+    date: [this.initial.date, Validators.required],
+    statementMonth: [this.initial.statementMonth, Validators.required],
+    originalAmount: [this.initial.originalAmount, amountValidators()],
+    discount: [this.initial.discount, discountValidators()],
+    recurringExpenseId: [this.initial.recurringExpenseId],
     occurrenceNumber: [
       {
-        value: this.transaction?.occurrenceNumber ?? null,
+        value: this.initial.occurrenceNumber,
         disabled: !this.transaction?.recurringExpenseId,
       },
-      [Validators.required, Validators.min(1), wholeNumber],
+      positiveIntegerValidators(),
     ],
-    notes: [this.transaction?.notes ?? '', Validators.maxLength(500)],
+    notes: [this.initial.notes, Validators.maxLength(500)],
   });
 
   private readonly formValue = toSignal(this.form.valueChanges, { initialValue: this.form.value });
@@ -112,7 +105,7 @@ export class CreditCardTransactionDialog {
 
     return expenses.filter(
       (expense) =>
-        (expense.isActive && expense.paymentMethod === 'Credit') ||
+        (expense.isActive && expense.paymentMethod === PaymentMethod.Credit) ||
         expense.id === this.transaction?.recurringExpenseId,
     );
   });
@@ -174,7 +167,7 @@ export class CreditCardTransactionDialog {
       next: (transaction) => this.dialogRef.close(transaction),
       error: (error: unknown) => {
         this.isSaving.set(false);
-        this.showErrors(error);
+        this.errorMessage.set(applyApiErrors(this.form, error));
       },
     });
   }
@@ -182,30 +175,11 @@ export class CreditCardTransactionDialog {
   protected getErrorMessage(control: AbstractControl): string {
     const errors = control.errors ?? {};
 
-    if (errors['message']) {
-      return errors['message'];
+    if (errors['matDatepickerParse'] && control === this.form.controls.statementMonth) {
+      return 'Use um mês válido, como 01/2027.';
     }
 
-    // Uma data mal digitada também conta como vazia, então vem antes do obrigatório.
-    if (errors['matDatepickerParse']) {
-      return control === this.form.controls.statementMonth
-        ? 'Use um mês válido, como 01/2027.'
-        : 'Use uma data válida, como 31/12/2026.';
-    }
-
-    if (errors['required']) {
-      return 'Preencha este campo.';
-    }
-
-    if (errors['maxlength']) {
-      return `Use até ${errors['maxlength'].requiredLength} caracteres.`;
-    }
-
-    if (errors['min']) {
-      return `O mínimo é ${errors['min'].min.toLocaleString('pt-BR')}.`;
-    }
-
-    return 'Valor inválido.';
+    return getValidationMessage(errors);
   }
 
   private buildRequest(): CreditCardTransactionRequest {
@@ -223,41 +197,17 @@ export class CreditCardTransactionDialog {
     };
   }
 
-  /** Mostra cada erro da API no campo dele ou, se não houver campo, no fim do formulário. */
-  private showErrors(error: unknown): void {
-    const fieldErrors = getApiFieldErrors(error);
-    const unknownErrors = fieldErrors.filter(({ field, message }) => {
-      const control = this.form.get(field);
-      control?.setErrors({ message });
-      control?.markAsTouched();
-
-      return !control;
-    });
-
-    if (fieldErrors.length === 0 || unknownErrors.length > 0) {
-      this.errorMessage.set(unknownErrors.at(0)?.message ?? getApiErrorMessage(error));
-    }
+  private getInitialValues(transaction?: CreditCardTransaction, initialMonth?: string) {
+    return {
+      description: transaction?.description ?? '',
+      categoryId: transaction?.categoryId ?? '',
+      date: transaction ? parseIsoDate(transaction.date) : null,
+      statementMonth: initialMonth ? parseIsoMonth(initialMonth) : null,
+      originalAmount: transaction?.originalAmount ?? null,
+      discount: transaction?.discount ?? null,
+      recurringExpenseId: transaction?.recurringExpenseId ?? null,
+      occurrenceNumber: transaction?.occurrenceNumber ?? null,
+      notes: transaction?.notes ?? '',
+    };
   }
-}
-
-function notBlank({ value }: AbstractControl<string>): ValidationErrors | null {
-  return value && !value.trim() ? { required: true } : null;
-}
-
-function twoDecimals({ value }: AbstractControl<number | null>): ValidationErrors | null {
-  return value !== null && Number(value.toFixed(2)) !== value
-    ? { message: 'Use até 2 casas decimais.' }
-    : null;
-}
-
-function wholeNumber({ value }: AbstractControl<number | null>): ValidationErrors | null {
-  return value !== null && !Number.isInteger(value) ? { message: 'Use um número inteiro.' } : null;
-}
-
-function notAboveOriginalAmount(control: AbstractControl<number | null>): ValidationErrors | null {
-  const originalAmount: number | null = control.parent?.get('originalAmount')?.value ?? null;
-
-  return originalAmount !== null && (control.value ?? 0) > originalAmount
-    ? { message: 'O desconto não pode ser maior que o valor.' }
-    : null;
 }

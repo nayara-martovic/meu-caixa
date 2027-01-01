@@ -6,7 +6,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
@@ -19,6 +18,7 @@ import {
   CreditCardTransactionDialog,
   CreditCardTransactionDialogData,
 } from '@features/credit-cards/components/credit-card-transaction-dialog/credit-card-transaction-dialog';
+import { SnackbarService } from '@shared/services/snackbar-service';
 
 interface TransactionRow extends CreditCardTransaction {
   categoryName: string;
@@ -42,7 +42,7 @@ interface TransactionRow extends CreditCardTransaction {
 export class CreditCardTransactions {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly snackBar = inject(SnackbarService);
   private readonly creditCardApi = inject(CreditCardApi);
 
   /** Id do cartão, vindo da URL: `?creditCardId=1`. */
@@ -205,9 +205,7 @@ export class CreditCardTransactions {
     const [year, month] = transaction.statementMonth.split('-');
     const action = isUpdate ? 'alterada' : 'cadastrada';
 
-    this.snackBar.open(`Transação ${action} na fatura ${month}/${year}.`, 'OK', {
-      duration: 5000,
-    });
+    this.snackBar.showSuccess(`Transação ${action} na fatura ${month}/${year}.`);
   }
 
   protected reload(): void {

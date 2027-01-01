@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { Home } from './home';
 
 describe('Home', () => {
-  it('should link to the credit card transactions page', async () => {
+  it('deve ter um link para a página de transações do cartão', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Home);
     await fixture.whenStable();

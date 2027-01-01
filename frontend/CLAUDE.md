@@ -45,6 +45,16 @@ src/app/
       └─ credit-card-transactions/
 ```
 
+## Classes
+
+- Toda propriedade e função de uma classe declara a visibilidade. As públicas levam `public` escrito: `public readonly creditCardId = input<string>()`.
+- Use `protected` no que só o template usa e `private` no que só a classe usa.
+- O `constructor` não precisa de `public`.
+
+## Testes
+
+- As descrições dos testes são em português: `it('deve usar o cartão da URL', ...)`. No `describe`, o nome da classe ou da função testada continua como no código.
+
 ## Imports
 
 - Para importar de outra pasta, use os atalhos `@core/`, `@shared/` e `@features/`, em vez de `../`: `import { CreditCard } from '@shared/models/credit-card'`.

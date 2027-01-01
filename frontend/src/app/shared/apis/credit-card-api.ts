@@ -4,12 +4,12 @@ import { CreditCard, CreditCardTransaction } from '@shared/models/credit-card';
 
 @Injectable({ providedIn: 'root' })
 export class CreditCardApi {
-  list() {
+  public list() {
     return httpResource<CreditCard[]>(() => '/api/credit-cards', { defaultValue: [] });
   }
 
   /** Lista as transações do cartão e busca de novo quando o cartão muda. */
-  listTransactions(creditCardId: Signal<number | undefined>) {
+  public listTransactions(creditCardId: Signal<number | undefined>) {
     return httpResource<CreditCardTransaction[]>(
       () => {
         const id = creditCardId();

@@ -61,7 +61,7 @@ describe('CreditCardTransactions', () => {
     return (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
   }
 
-  it('should show the transactions of the first active card', async () => {
+  it('deve mostrar as transações do primeiro cartão ativo', async () => {
     fixture.detectChanges();
     http.expectOne('/api/credit-cards').flush(CARDS);
     http.expectOne('/api/categories').flush(CATEGORIES);
@@ -84,7 +84,7 @@ describe('CreditCardTransactions', () => {
     ]);
   });
 
-  it('should use the card from the URL', async () => {
+  it('deve usar o cartão da URL', async () => {
     fixture.componentRef.setInput('creditCardId', '1');
     fixture.detectChanges();
     http.expectOne('/api/credit-cards').flush(CARDS);
@@ -95,7 +95,7 @@ describe('CreditCardTransactions', () => {
     expect(text()).toContain('Nenhuma transação neste cartão.');
   });
 
-  it('should filter by the statement month from the URL', async () => {
+  it('deve filtrar pelo mês da fatura da URL', async () => {
     fixture.componentRef.setInput('creditCardId', '2');
     fixture.componentRef.setInput('statementMonth', '2027-02');
     fixture.detectChanges();
@@ -119,7 +119,7 @@ describe('CreditCardTransactions', () => {
     expect(text()).toContain('Farmácia');
   });
 
-  it('should show all statements when the card has none in the month from the URL', async () => {
+  it('deve mostrar todas as faturas se o cartão não tiver transações no mês da URL', async () => {
     fixture.componentRef.setInput('creditCardId', '2');
     fixture.componentRef.setInput('statementMonth', '2030-01');
     fixture.detectChanges();
@@ -131,7 +131,7 @@ describe('CreditCardTransactions', () => {
     expect(text()).toContain('Farmácia');
   });
 
-  it('should show the message returned by the API', async () => {
+  it('deve mostrar a mensagem devolvida pela API', async () => {
     fixture.componentRef.setInput('creditCardId', '99');
     fixture.detectChanges();
     http.expectOne('/api/credit-cards').flush(CARDS);
@@ -147,7 +147,7 @@ describe('CreditCardTransactions', () => {
     expect(text()).toContain('Cartão não encontrado.');
   });
 
-  it('should explain when the API is unavailable', async () => {
+  it('deve avisar quando a API não responde', async () => {
     fixture.detectChanges();
     http.expectOne('/api/categories').flush(CATEGORIES);
     http.expectOne('/api/credit-cards').error(new ProgressEvent('error'));

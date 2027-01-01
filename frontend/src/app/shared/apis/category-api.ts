@@ -4,7 +4,7 @@ import { Category } from '@shared/models/category';
 
 @Injectable({ providedIn: 'root' })
 export class CategoryApi {
-  list() {
+  public list() {
     return httpResource<Category[]>(() => '/api/categories', { defaultValue: [] });
   }
 }

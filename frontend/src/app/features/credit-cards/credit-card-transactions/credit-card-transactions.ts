@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 import { getApiErrorMessage } from '@core/api-error';
 import { CategoryApi } from '@shared/apis/category-api';
 import { CreditCardApi } from '@shared/apis/credit-card-api';
+import { parseId } from '@shared/helpers/parse-id';
 import { CreditCardTransaction } from '@shared/models/credit-card';
 
 interface TransactionRow extends CreditCardTransaction {
@@ -35,10 +36,10 @@ export class CreditCardTransactions {
   private readonly creditCardApi = inject(CreditCardApi);
 
   /** Id do cartão, vindo da URL: `?creditCardId=1`. */
-  readonly creditCardId = input<string>();
+  public readonly creditCardId = input<string>();
 
   /** Mês da fatura, vindo da URL: `?statementMonth=2027-01`. */
-  readonly statementMonth = input<string>();
+  public readonly statementMonth = input<string>();
 
   private readonly sort = viewChild(MatSort);
 
@@ -47,9 +48,9 @@ export class CreditCardTransactions {
 
   /** Cartão da URL ou, sem ele, o primeiro cartão ativo. */
   protected readonly selectedCardId = computed(() => {
-    const id = Number(this.creditCardId());
+    const id = parseId(this.creditCardId());
 
-    if (Number.isInteger(id) && id > 0) {
+    if (id !== undefined) {
       return id;
     }
 

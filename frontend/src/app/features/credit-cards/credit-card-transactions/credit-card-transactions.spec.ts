@@ -61,6 +61,15 @@ describe('CreditCardTransactions', () => {
     return (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
   }
 
+  function footer(): string {
+    const cells = [...(fixture.nativeElement as HTMLElement).querySelectorAll('tfoot td')];
+
+    return cells
+      .map((cell) => cell.textContent!.replace(/\s+/g, ' ').trim())
+      .join(' ')
+      .trim();
+  }
+
   it('deve mostrar as transações do primeiro cartão ativo', async () => {
     fixture.detectChanges();
     http.expectOne('/api/credit-cards').flush(CARDS);
@@ -69,8 +78,8 @@ describe('CreditCardTransactions', () => {
     http.expectOne('/api/credit-cards/2/transactions').flush(TRANSACTIONS);
     await settle();
 
-    const cells = [...(fixture.nativeElement as HTMLElement).querySelectorAll('td')].map((cell) =>
-      cell.textContent!.replace(/\s+/g, ' ').trim(),
+    const cells = [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody td')].map(
+      (cell) => cell.textContent!.replace(/\s+/g, ' ').trim(),
     );
 
     expect(cells).toEqual([
@@ -81,6 +90,7 @@ describe('CreditCardTransactions', () => {
       'R$ 1.250,50',
       'R$ 50,00',
       'R$ 1.200,50',
+      'edit',
     ]);
   });
 
@@ -101,22 +111,28 @@ describe('CreditCardTransactions', () => {
     fixture.detectChanges();
     http.expectOne('/api/credit-cards').flush(CARDS);
     http.expectOne('/api/categories').flush(CATEGORIES);
-    http
-      .expectOne('/api/credit-cards/2/transactions')
-      .flush([
-        ...TRANSACTIONS,
-        { ...TRANSACTIONS[0], id: 11, description: 'Dentista', statementMonth: '2027-02' },
-      ]);
+    http.expectOne('/api/credit-cards/2/transactions').flush([
+      ...TRANSACTIONS,
+      {
+        ...TRANSACTIONS[0],
+        id: 11,
+        description: 'Dentista',
+        statementMonth: '2027-02',
+        finalAmount: 0.1,
+      },
+    ]);
     await settle();
 
     expect(text()).toContain('Dentista');
     expect(text()).not.toContain('Farmácia');
+    expect(footer()).toBe('Total: 1 item R$ 0,10');
 
     fixture.componentRef.setInput('statementMonth', undefined);
     await settle();
 
     expect(text()).toContain('Dentista');
     expect(text()).toContain('Farmácia');
+    expect(footer()).toBe('Total: 2 itens R$ 1.200,60');
   });
 
   it('deve mostrar todas as faturas se o cartão não tiver transações no mês da URL', async () => {
@@ -129,6 +145,52 @@ describe('CreditCardTransactions', () => {
     await settle();
 
     expect(text()).toContain('Farmácia');
+  });
+
+  it('deve abrir o cadastro com a fatura selecionada', async () => {
+    fixture.componentRef.setInput('creditCardId', '2');
+    fixture.componentRef.setInput('statementMonth', '2027-01');
+    fixture.detectChanges();
+    http.expectOne('/api/credit-cards').flush(CARDS);
+    http.expectOne('/api/categories').flush(CATEGORIES);
+    http.expectOne('/api/credit-cards/2/transactions').flush(TRANSACTIONS);
+    await settle();
+
+    const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')];
+    buttons.find((button) => button.textContent?.includes('Nova transação'))!.click();
+    await settle();
+
+    const month = document.querySelector<HTMLInputElement>('[formControlName="statementMonth"]');
+
+    expect(month?.value).toBe('01/2027');
+  });
+
+  it('deve atualizar a tabela depois de editar uma transação', async () => {
+    fixture.componentRef.setInput('creditCardId', '2');
+    fixture.detectChanges();
+    http.expectOne('/api/credit-cards').flush(CARDS);
+    http.expectOne('/api/categories').flush(CATEGORIES);
+    http.expectOne('/api/credit-cards/2/transactions').flush(TRANSACTIONS);
+    await settle();
+
+    const element = fixture.nativeElement as HTMLElement;
+    element.querySelector<HTMLElement>('[aria-label="Editar Farmácia"]')!.click();
+    await settle();
+    http.expectOne('/api/recurring-expenses').flush([]);
+    await settle();
+    document.querySelector<HTMLElement>('mat-dialog-container button[type="submit"]')!.click();
+    http.expectOne('/api/credit-cards/2/transactions/10').flush(TRANSACTIONS[0]);
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      http
+        .expectOne('/api/credit-cards/2/transactions')
+        .flush([{ ...TRANSACTIONS[0], description: 'Farmácia nova' }]);
+    });
+    await settle();
+
+    expect(text()).toContain('Farmácia nova');
+    expect(document.body.textContent).toContain('Transação alterada na fatura 01/2027.');
   });
 
   it('deve mostrar a mensagem devolvida pela API', async () => {

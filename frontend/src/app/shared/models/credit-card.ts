@@ -24,3 +24,9 @@ export interface CreditCardTransaction {
   occurrenceNumber: number | null;
   notes: string | null;
 }
+
+/** Dados para cadastrar ou alterar uma transação. O cartão vai na URL. */
+export type CreditCardTransactionRequest = Omit<
+  CreditCardTransaction,
+  'id' | 'creditCardId' | 'finalAmount'
+>;

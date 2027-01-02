@@ -1,0 +1,15 @@
+<h1 class="mb-6 text-2xl">O que você quer ver?</h1>
+
+<nav class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Páginas">
+  @for (page of pages; track page.route) {
+    <a [routerLink]="page.route" class="rounded-xl">
+      <mat-card appearance="outlined" class="h-full transition-shadow hover:shadow-md">
+        <mat-card-content>
+          <mat-icon aria-hidden="true" class="mb-3">{{ page.icon }}</mat-icon>
+          <h2 class="text-lg font-medium">{{ page.title }}</h2>
+          <p>{{ page.description }}</p>
+        </mat-card-content>
+      </mat-card>
+    </a>
+  }
+</nav>

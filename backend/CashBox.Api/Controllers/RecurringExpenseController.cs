@@ -1,5 +1,6 @@
 using CashBox.Api.Filters;
 using CashBox.Commons.Contracts;
+using CashBox.Commons.Enums;
 using CashBox.Commons.Interfaces.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -11,12 +12,18 @@ namespace CashBox.Api.Controllers
     [Route("api/recurring-expenses")]
     public class RecurringExpenseController(IRecurringExpenseService service) : ControllerBase
     {
+        /// <summary>Lista as despesas. Pode filtrar pela forma de pagamento e pelo tipo, juntos ou separados.</summary>
         [HttpGet]
-        public async Task<IEnumerable<RecurringExpenseResponse>> List(CancellationToken cancellationToken)
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<IEnumerable<RecurringExpenseResponse>>> List(
+            [FromQuery] PaymentMethod? paymentMethod,
+            [FromQuery] RecurringExpenseType? type,
+            CancellationToken cancellationToken)
         {
-            var entities = await service.ListAsync(cancellationToken);
+            var entities = await service.ListAsync(paymentMethod, type, cancellationToken);
 
-            return entities.Select(RecurringExpenseResponse.FromEntity);
+            return Ok(entities.Select(RecurringExpenseResponse.FromEntity));
         }
 
         [HttpGet("{id:int}")]

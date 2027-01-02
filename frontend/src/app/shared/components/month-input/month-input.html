@@ -1,0 +1,16 @@
+<mat-form-field appearance="outline" class="w-full" appMonthPicker>
+  <mat-label>{{ label() }}</mat-label>
+  <input
+    matInput
+    [matDatepicker]="monthPicker"
+    placeholder="mm/aaaa"
+    autocomplete="off"
+    [formControl]="control()"
+  />
+  <mat-datepicker-toggle matIconSuffix [for]="monthPicker" />
+  <mat-datepicker #monthPicker />
+  @if (hintMessage(); as hint) {
+    <mat-hint>{{ hint }}</mat-hint>
+  }
+  <mat-error>{{ getErrorMessage() }}</mat-error>
+</mat-form-field>

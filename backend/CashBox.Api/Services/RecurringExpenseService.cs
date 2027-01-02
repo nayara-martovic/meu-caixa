@@ -3,6 +3,7 @@ using System.Text;
 using CashBox.Api.Helpers;
 using CashBox.Commons.Contracts;
 using CashBox.Commons.Domains;
+using CashBox.Commons.Enums;
 using CashBox.Commons.Exceptions;
 using CashBox.Commons.Helpers;
 using CashBox.Commons.Interfaces.Repositories;
@@ -16,8 +17,9 @@ namespace CashBox.Api.Services
         ICreditCardRepository creditCardRepository,
         IBankRepository bankRepository) : IRecurringExpenseService
     {
-        public Task<List<RecurringExpense>> ListAsync(CancellationToken cancellationToken) =>
-            repository.ListAsync(cancellationToken);
+        public Task<List<RecurringExpense>> ListAsync(
+            PaymentMethod? paymentMethod, RecurringExpenseType? type, CancellationToken cancellationToken) =>
+            repository.ListAsync(paymentMethod, type, cancellationToken);
 
         public async Task<RecurringExpense> GetAsync(int id, CancellationToken cancellationToken) =>
             await repository.FindAsync(id, cancellationToken)

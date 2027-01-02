@@ -3,6 +3,7 @@ using CashBox.Commons.Contracts;
 using CashBox.Commons.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace CashBox.Api.Filters
 {
@@ -47,6 +48,10 @@ namespace CashBox.Api.Filters
                     {
                         errors.Add(CreateFieldError(key, error.ErrorMessage));
                     }
+                    else if (IsQueryParameter(context, key))
+                    {
+                        errors.Add(new FieldErrorResponse(ToJsonName(key), "Valor inválido.", "INVALID_VALUE"));
+                    }
                 }
             }
 
@@ -75,6 +80,11 @@ namespace CashBox.Api.Filters
 
         private static ErrorResponse CreateResponse(IReadOnlyList<FieldErrorResponse> errors) =>
             new("Existem campos inválidos.", "VALIDATION_ERROR", errors);
+
+        /// <summary>Indica se o campo vem do endereço, como em "?paymentMethod=Credit".</summary>
+        private static bool IsQueryParameter(ActionExecutingContext context, string name) =>
+            context.ActionDescriptor.Parameters.Any(x =>
+                x.Name == name && x.BindingInfo?.BindingSource == BindingSource.Query);
 
         private static string ToJsonName(string name) => JsonNamingPolicy.CamelCase.ConvertName(name);
     }

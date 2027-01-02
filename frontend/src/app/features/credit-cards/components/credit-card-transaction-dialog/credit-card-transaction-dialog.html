@@ -1,0 +1,92 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <h2 mat-dialog-title>{{ title }}</h2>
+
+  <mat-dialog-content>
+    <p class="mb-4">Cartão: {{ data.creditCard.name }}</p>
+
+    <div class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+      <app-string-input
+        class="sm:col-span-2"
+        label="Descrição"
+        name="description"
+        [control]="form.controls.description"
+      ></app-string-input>
+
+      <app-select-input
+        class="sm:col-span-2"
+        label="Categoria"
+        name="categoryId"
+        [control]="form.controls.categoryId"
+        [options]="data.categories"
+      ></app-select-input>
+
+      <app-date-input
+        label="Data da compra"
+        name="date"
+        [control]="form.controls.date"
+      ></app-date-input>
+
+      <app-month-input
+        label="Mês da fatura"
+        name="statementMonth"
+        [control]="form.controls.statementMonth"
+        hintMessage="Mês em que a fatura vence"
+      ></app-month-input>
+
+      <app-money-input
+        label="Valor original"
+        name="originalAmount"
+        [control]="form.controls.originalAmount"
+        min="0.01"
+      ></app-money-input>
+
+      <app-money-input
+        label="Desconto"
+        name="discount"
+        [control]="form.controls.discount"
+        hintMessage="Valor final: {{ finalAmount() | currency }}"
+      ></app-money-input>
+
+      <app-select-input
+        class="sm:col-span-2"
+        label="Despesa recorrente"
+        name="recurringExpenseId"
+        [control]="form.controls.recurringExpenseId"
+        [options]="recurringExpenseOptions()"
+        valueField="description"
+        nullableOptionLabel="Nenhuma"
+        [hintMessage]="
+          recurringExpenses.error() ? 'Não foi possível carregar as despesas.' : undefined
+        "
+      ></app-select-input>
+
+      <app-number-input
+        label="Número da cobrança"
+        name="occurrenceNumber"
+        [control]="form.controls.occurrenceNumber"
+        hintMessage="Por exemplo, o número da parcela"
+        min="1"
+      ></app-number-input>
+
+      <app-textarea-input
+        class="sm:col-span-2"
+        label="Observação"
+        name="notes"
+        [control]="form.controls.notes"
+      ></app-textarea-input>
+    </div>
+
+    @if (errorMessage(); as message) {
+      <p role="alert" class="text-(--mat-sys-error)">{{ message }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" [mat-dialog-close]="false" [disabled]="isSaving()">
+      Cancelar
+    </button>
+    <button matButton="filled" type="submit" [disabled]="isSaving()">
+      {{ isSaving() ? 'Salvando...' : 'Salvar' }}
+    </button>
+  </mat-dialog-actions>
+</form>

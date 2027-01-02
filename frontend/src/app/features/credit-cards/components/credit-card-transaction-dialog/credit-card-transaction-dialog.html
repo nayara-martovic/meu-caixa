@@ -5,92 +5,75 @@
     <p class="mb-4">Cartão: {{ data.creditCard.name }}</p>
 
     <div class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-      <mat-form-field appearance="outline" class="sm:col-span-2">
-        <mat-label>Descrição</mat-label>
-        <input matInput formControlName="description" autocomplete="off" />
-        <mat-error>{{ getErrorMessage(form.controls.description) }}</mat-error>
-      </mat-form-field>
+      <app-string-input
+        class="sm:col-span-2"
+        label="Descrição"
+        name="description"
+        [control]="form.controls.description"
+      ></app-string-input>
 
-      <mat-form-field appearance="outline" class="sm:col-span-2">
-        <mat-label>Categoria</mat-label>
-        <mat-select formControlName="categoryId">
-          @for (category of data.categories; track category.id) {
-            <mat-option [value]="category.id">{{ category.name }}</mat-option>
-          }
-        </mat-select>
-        <mat-error>{{ getErrorMessage(form.controls.categoryId) }}</mat-error>
-      </mat-form-field>
+      <app-select-input
+        class="sm:col-span-2"
+        label="Categoria"
+        name="categoryId"
+        [control]="form.controls.categoryId"
+        [options]="data.categories"
+      ></app-select-input>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Data da compra</mat-label>
-        <input
-          matInput
-          [matDatepicker]="datePicker"
-          placeholder="dd/mm/aaaa"
-          autocomplete="off"
-          formControlName="date"
-        />
-        <mat-datepicker-toggle matIconSuffix [for]="datePicker" />
-        <mat-datepicker #datePicker />
-        <mat-error>{{ getErrorMessage(form.controls.date) }}</mat-error>
-      </mat-form-field>
+      <app-date-input
+        label="Data da compra"
+        name="date"
+        [control]="form.controls.date"
+      ></app-date-input>
 
-      <mat-form-field appearance="outline" appMonthPicker>
-        <mat-label>Mês da fatura</mat-label>
-        <input
-          matInput
-          [matDatepicker]="monthPicker"
-          placeholder="mm/aaaa"
-          autocomplete="off"
-          formControlName="statementMonth"
-        />
-        <mat-datepicker-toggle matIconSuffix [for]="monthPicker" />
-        <mat-datepicker #monthPicker />
-        <mat-hint>Mês em que a fatura vence</mat-hint>
-        <mat-error>{{ getErrorMessage(form.controls.statementMonth) }}</mat-error>
-      </mat-form-field>
+      <app-month-input
+        label="Mês da fatura"
+        name="statementMonth"
+        [control]="form.controls.statementMonth"
+        hintMessage="Mês em que a fatura vence"
+      ></app-month-input>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Valor original</mat-label>
-        <span matTextPrefix>R$&nbsp;</span>
-        <input matInput type="number" step="0.01" min="0.01" formControlName="originalAmount" />
-        <mat-error>{{ getErrorMessage(form.controls.originalAmount) }}</mat-error>
-      </mat-form-field>
+      <app-money-input
+        label="Valor original"
+        name="originalAmount"
+        [control]="form.controls.originalAmount"
+        min="0.01"
+      ></app-money-input>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Desconto</mat-label>
-        <span matTextPrefix>R$&nbsp;</span>
-        <input matInput type="number" step="0.01" min="0" formControlName="discount" />
-        <mat-hint>Valor final: {{ finalAmount() | currency }}</mat-hint>
-        <mat-error>{{ getErrorMessage(form.controls.discount) }}</mat-error>
-      </mat-form-field>
+      <app-money-input
+        label="Desconto"
+        name="discount"
+        [control]="form.controls.discount"
+        hintMessage="Valor final: {{ finalAmount() | currency }}"
+      ></app-money-input>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Despesa recorrente</mat-label>
-        <mat-select formControlName="recurringExpenseId" canSelectNullableOptions>
-          <mat-option [value]="null">Nenhuma</mat-option>
-          @for (expense of recurringExpenseOptions(); track expense.id) {
-            <mat-option [value]="expense.id">{{ expense.description }}</mat-option>
-          }
-        </mat-select>
-        @if (recurringExpenses.error()) {
-          <mat-hint>Não foi possível carregar as despesas.</mat-hint>
-        }
-        <mat-error>{{ getErrorMessage(form.controls.recurringExpenseId) }}</mat-error>
-      </mat-form-field>
+      <app-select-input
+        class="sm:col-span-2"
+        label="Despesa recorrente"
+        name="recurringExpenseId"
+        [control]="form.controls.recurringExpenseId"
+        [options]="recurringExpenseOptions()"
+        valueField="description"
+        nullableOptionLabel="Nenhuma"
+        [hintMessage]="
+          recurringExpenses.error() ? 'Não foi possível carregar as despesas.' : undefined
+        "
+      ></app-select-input>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Número da cobrança</mat-label>
-        <input matInput type="number" step="1" min="1" formControlName="occurrenceNumber" />
-        <mat-hint>Por exemplo, o número da parcela</mat-hint>
-        <mat-error>{{ getErrorMessage(form.controls.occurrenceNumber) }}</mat-error>
-      </mat-form-field>
+      <app-number-input
+        label="Número da cobrança"
+        name="occurrenceNumber"
+        [control]="form.controls.occurrenceNumber"
+        hintMessage="Por exemplo, o número da parcela"
+        min="1"
+      ></app-number-input>
 
-      <mat-form-field appearance="outline" class="sm:col-span-2">
-        <mat-label>Observação</mat-label>
-        <textarea matInput rows="2" formControlName="notes"></textarea>
-        <mat-error>{{ getErrorMessage(form.controls.notes) }}</mat-error>
-      </mat-form-field>
+      <app-textarea-input
+        class="sm:col-span-2"
+        label="Observação"
+        name="notes"
+        [control]="form.controls.notes"
+      ></app-textarea-input>
     </div>
 
     @if (errorMessage(); as message) {

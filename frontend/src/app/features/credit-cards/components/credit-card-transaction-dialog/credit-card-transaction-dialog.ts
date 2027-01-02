@@ -1,25 +1,21 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import {
-  AbstractControl,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { suggestStatementMonth } from '@features/credit-cards/suggest-statement-month';
 import { CreditCardApi } from '@shared/apis/credit-card-api';
 import { RecurringExpenseApi } from '@shared/apis/recurring-expense-api';
-import { MonthPicker } from '@shared/components/month-picker/month-picker';
+import { DateInput } from '@shared/components/date-input/date-input';
+import { MoneyInput } from '@shared/components/money-input/money-input';
+import { MonthInput } from '@shared/components/month-input/month-input';
+import { NumberInput } from '@shared/components/number-input/number-input';
+import { SelectInput } from '@shared/components/select-input/select-input';
+import { StringInput } from '@shared/components/string-input/string-input';
+import { TextareaInput } from '@shared/components/textarea-input/textarea-input';
 import { PaymentMethod } from '@shared/enums/recurring-expense';
-import { provideDatePicker } from '@shared/helpers/date-picker';
-import { applyApiErrors, getValidationMessage } from '@shared/helpers/form-error';
+import { applyApiErrors } from '@shared/helpers/form-error';
 import {
   amountValidators,
   discountValidators,
@@ -48,15 +44,16 @@ export interface CreditCardTransactionDialogData {
   imports: [
     CurrencyPipe,
     MatButtonModule,
-    MatDatepickerModule,
     MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MonthPicker,
     ReactiveFormsModule,
+    StringInput,
+    SelectInput,
+    DateInput,
+    MonthInput,
+    MoneyInput,
+    NumberInput,
+    TextareaInput,
   ],
-  providers: [provideDatePicker()],
   templateUrl: './credit-card-transaction-dialog.html',
 })
 export class CreditCardTransactionDialog {
@@ -170,16 +167,6 @@ export class CreditCardTransactionDialog {
         this.errorMessage.set(applyApiErrors(this.form, error));
       },
     });
-  }
-
-  protected getErrorMessage(control: AbstractControl): string {
-    const errors = control.errors ?? {};
-
-    if (errors['matDatepickerParse'] && control === this.form.controls.statementMonth) {
-      return 'Use um mês válido, como 01/2027.';
-    }
-
-    return getValidationMessage(errors);
   }
 
   private buildRequest(): CreditCardTransactionRequest {

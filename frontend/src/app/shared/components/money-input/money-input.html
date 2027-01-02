@@ -1,0 +1,9 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ label() }}</mat-label>
+  <span matTextPrefix>{{ prefix() }}&nbsp;</span>
+  <input matInput type="number" [step]="step()" [min]="min()" [formControl]="control()" />
+  @if (hintMessage(); as hint) {
+    <mat-hint>{{ hint }}</mat-hint>
+  }
+  <mat-error>{{ getErrorMessage() }}</mat-error>
+</mat-form-field>

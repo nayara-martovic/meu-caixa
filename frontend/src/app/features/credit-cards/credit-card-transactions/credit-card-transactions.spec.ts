@@ -142,7 +142,7 @@ describe('CreditCardTransactions', () => {
     buttons.find((button) => button.textContent?.includes('Nova transação'))!.click();
     await settle(fixture);
 
-    const month = document.querySelector<HTMLInputElement>('[formControlName="statementMonth"]');
+    const month = document.querySelector<HTMLInputElement>('[name="statementMonth"] input');
 
     expect(month?.value).toBe('01/2027');
   });

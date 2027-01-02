@@ -68,10 +68,25 @@ src/app/
 
 - Crie o formulário com `NonNullableFormBuilder`, direto no componente. Não use `any` nem uma service que monte o formulário, porque os campos perdem o tipo.
 - Os valores iniciais ficam em uma função `getInitialValues`, que serve para cadastrar e editar. No `group`, cada campo recebe o valor inicial e os validadores.
+- No HTML, use sempre os inputs de `shared/components`, e não o `mat-form-field` direto:
+
+  | Componente | Para |
+  | --- | --- |
+  | `app-string-input` | texto curto |
+  | `app-textarea-input` | texto com várias linhas |
+  | `app-number-input` | número sem moeda, como o da parcela |
+  | `app-money-input` | valor em dinheiro |
+  | `app-date-input` | data |
+  | `app-month-input` | mês e ano |
+  | `app-select-input` | escolha em uma lista |
+
+- Todos recebem `label`, `name`, `control` e, se precisar, `hintMessage`: `<app-date-input label="Data da compra" name="date" [control]="form.controls.date" />`. O `name` é igual ao nome do campo no formulário, e os testes usam ele para achar o campo. A mensagem de erro já vem pronta. Classes de layout, como `sm:col-span-2`, vão na própria tag.
+- No `app-select-input`, `keyField` e `valueField` dizem quais campos das opções são a chave e o texto. O padrão é `id` e `name`.
+- Um input novo herda de `InputBase<T>`, em que `T` é o tipo do valor, e segue o mesmo HTML dos outros.
 - Os validadores ficam em `shared/helpers/form-validators.ts`, em funções que devolvem `ValidatorFn[]`: `requiredStringValidators(120)`, `amountValidators()`, `discountValidators()`, `positiveIntegerValidators()`. Veja se já existe um antes de criar outro.
 - `discountValidators` compara com o campo `originalAmount`, que precisa ter esse nome no mesmo formulário.
 - As mensagens de erro ficam em `shared/helpers/form-error.ts`:
-  - `getValidationMessage(errors)`: o texto do erro de um campo. Uma mensagem nova para qualquer formulário entra aqui. No componente fica só a exceção dele.
+  - `getValidationMessage(errors)`: o texto do erro de um campo. Os inputs já usam essa função. Uma mensagem nova para qualquer formulário entra aqui, e a de um tipo de campo só fica no input dele, como no `app-month-input`.
   - `applyApiErrors(form, error)`: coloca cada erro da API no campo dele e retorna a mensagem que não pertence a nenhum campo, ou `null`. Mostre esse retorno no formulário.
 - Um validador próprio devolve `{ message: 'Texto do erro.' }`.
 
@@ -83,7 +98,7 @@ src/app/
 ## Testes
 
 - As descrições dos testes são em português: `it('deve usar o cartão da URL', ...)`. No `describe`, o nome da classe ou da função testada continua como no código.
-- Funções de apoio que servem para qualquer teste ficam em `src/app/shared/testing/test-utils.ts` e recebem o `fixture`: `settle(fixture)`, `field(fixture, 'date')`, `fill(fixture, 'date', '15/12/2026')`. Antes de criar uma função no `.spec.ts`, veja se ela já existe lá.
+- Funções de apoio que servem para qualquer teste ficam em `src/app/shared/testing/test-utils.ts` e recebem o `fixture`: `settle(fixture)`, `field(fixture, 'date')`, `fill(fixture, 'date', '15/12/2026')`. Os campos são encontrados pelo `name` do input, e não pelo `label`, para o teste não depender do texto nem do idioma. Antes de criar uma função no `.spec.ts`, veja se ela já existe lá.
 - No `.spec.ts` ficam só as funções que dependem do que ele testa, como a que abre a janela com os dados do teste.
 - Não importe nada de `shared/testing` fora dos testes.
 - Todo helper tem o seu `.spec.ts`, na mesma pasta. Uma service que só repassa a chamada, como a `SnackbarService`, não precisa.

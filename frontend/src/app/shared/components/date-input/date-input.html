@@ -1,0 +1,16 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ label() }}</mat-label>
+  <input
+    matInput
+    [matDatepicker]="datePicker"
+    placeholder="dd/mm/aaaa"
+    autocomplete="off"
+    [formControl]="control()"
+  />
+  <mat-datepicker-toggle matIconSuffix [for]="datePicker" />
+  <mat-datepicker #datePicker />
+  @if (hintMessage(); as hint) {
+    <mat-hint>{{ hint }}</mat-hint>
+  }
+  <mat-error>{{ getErrorMessage() }}</mat-error>
+</mat-form-field>

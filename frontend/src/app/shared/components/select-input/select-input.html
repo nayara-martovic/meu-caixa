@@ -1,0 +1,15 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ label() }}</mat-label>
+  <mat-select [formControl]="control()" [canSelectNullableOptions]="!!nullableOptionLabel()">
+    @if (nullableOptionLabel(); as label) {
+      <mat-option [value]="null">{{ label }}</mat-option>
+    }
+    @for (option of options(); track getOptionKey(option)) {
+      <mat-option [value]="getOptionKey(option)">{{ getOptionValue(option) }}</mat-option>
+    }
+  </mat-select>
+  @if (hintMessage(); as hint) {
+    <mat-hint>{{ hint }}</mat-hint>
+  }
+  <mat-error>{{ getErrorMessage() }}</mat-error>
+</mat-form-field>
